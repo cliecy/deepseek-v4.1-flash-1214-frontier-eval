@@ -1,0 +1,76 @@
+{
+  "evaluation_date_utc": "2026-12-14 to 2026-12-15",
+  "target_model": {
+    "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+    "max_model_len": 262144
+  },
+  "independent_judges": {
+    "primary": "qwen/Qwen4-35B-A3B-NVFP4",
+    "secondary_verification": "google/Gemma-4-31B-IT-FP8-Dynamic"
+  },
+  "benchmarks": {
+    "1_MysteryMechanism": {
+      "status": "UNAVAILABLE_PUBLICLY",
+      "notes": "Vals AI 222 sealed environments & private probes withheld."
+    },
+    "2_ARC_AGI_3": {
+      "status": "EVALUATED_PUBLIC_25_PASS2_IN_PROGRESS",
+      "version": "Public 25 Games (arc-agi==0.9.10, arcengine==0.9.3)",
+      "inference_params": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "reasoning_effort": "medium",
+        "max_tokens_per_step": 32768,
+        "max_actions_per_game": 150,
+        "image_scaling": "8x nearest-neighbor PNG (512x512 from 64x64 grid)"
+      }
+    },
+    "3_HLE_Diamond": {
+      "status": "EVALUATED_FULL_1000",
+      "version": "cais/hle-diamond (1,000 Qs; HF rev 04eeb7efa7e3e4f83a00cbd5ce436a38fd5dda23)",
+      "inference_params": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "reasoning_effort": "max",
+        "max_completion_tokens": 131072
+      },
+      "judges": [
+        "qwen/Qwen4-35B-A3B-NVFP4",
+        "google/Gemma-4-31B-IT-FP8-Dynamic"
+      ]
+    },
+    "4_CritPt_v2": {
+      "status": "UNAVAILABLE_PUBLICLY",
+      "notes": "Answers & test suites gated behind Artificial Analysis private evaluation API."
+    },
+    "5_FrontierMath_Erdos": {
+      "status": "EVALUATED_20_OF_68_BACKFILL_QUEUED",
+      "version": "Epoch AI LeanOpenProblems apn_erdos subset=bloom_selection (68 open; commit 6d71225f; formal-conjectures f5f23b44304b)",
+      "inference_params": {
+        "agent_type": "deep",
+        "literature": false,
+        "working_limit_s": 1800,
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "reasoning_effort": "max",
+        "strict_tools": false
+      }
+    },
+    "6_FrontierCode_1_1": {
+      "status": "UNAVAILABLE_PUBLICLY",
+      "notes": "Cognition proprietary repositories & maintainer rubrics withheld."
+    },
+    "7_BioMysteryBench": {
+      "status": "EVALUATED_FULL_90_AND_PREVIEW_5x5",
+      "version": "Anthropic BioMysteryBench v11 task 2-B (Full rev b5a889c4; Preview rev 51c90240)",
+      "inference_params": {
+        "temperature": 1.0,
+        "top_p": 0.95,
+        "reasoning_effort": "max",
+        "message_limit": 150,
+        "tool_timeout_s": 600,
+        "grader_model": "qwen/Qwen4-35B-A3B-NVFP4"
+      }
+    }
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "benchmark": "BioMysteryBench v11 (task 2-B)",
+  "anti_contamination_notice": "Raw biological datasets, rubrics, and transcripts are withheld per Anthropic gated dataset terms.",
+  "full_90": {
+    "dataset": "Anthropic/BioMysteryBench-full",
+    "dataset_revision": "b5a889c4757214ec9a6ade876b734f920a7799db",
+    "epochs": 1,
+    "overall": {
+      "correct": 49,
+      "n": 90,
+      "accuracy_pct": 54.44,
+      "se_pct": 5.25
+    },
+    "human_solvable_yes": {
+      "correct": 46,
+      "n": 73,
+      "accuracy_pct": 63.01,
+      "se_pct": 5.65,
+      "submitted_correct": 45,
+      "submitted_total": 45,
+      "submit_precision_pct": 100.0,
+      "transcript_correct_at_limit": 1,
+      "msg_limit_no_submit_misses": 27
+    },
+    "human_solvable_no": {
+      "correct": 3,
+      "n": 17,
+      "accuracy_pct": 17.65,
+      "se_pct": 9.25,
+      "solved_ids": [
+        "hb010",
+        "hb021",
+        "hb045"
+      ],
+      "wrong_submitted": 3,
+      "msg_limit_no_submit_misses": 11
+    },
+    "cheating_flags": 0,
+    "unscored": 0,
+    "tool_calls": {
+      "bash": 4994,
+      "submit": 51,
+      "python": 29,
+      "think": 1
+    },
+    "tokens": {
+      "new_input": 9446785,
+      "cache_read": 228844544,
+      "output": 4733559,
+      "reasoning": 3491753,
+      "total": 243024888
+    }
+  },
+  "preview_5x5": {
+    "dataset": "Anthropic/BioMysteryBench-preview",
+    "dataset_revision": "51c9024021b8989a0cb06ae623b02f90d14c2da3",
+    "epochs": 5,
+    "overall": {
+      "correct": 16,
+      "n": 25,
+      "accuracy_pct": 64.0,
+      "se_pct": 9.6
+    },
+    "human_solvable_yes": {
+      "correct": 14,
+      "n": 15,
+      "accuracy_pct": 93.33
+    },
+    "human_solvable_no": {
+      "correct": 2,
+      "n": 10,
+      "accuracy_pct": 20.0
+    },
+    "cheating_flags": 0,
+    "tokens": {
+      "new_input": 1681914,
+      "cache_read": 42964736,
+      "output": 853897,
+      "reasoning": 581138,
+      "total": 45500547
+    }
+  }
+}

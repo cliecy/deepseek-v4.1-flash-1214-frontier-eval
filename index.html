@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeepSeek-V4.1-Flash-1214 — Independent Frontier Evaluation</title>
+  <style>
+    :root {
+      --bg: #f8f7f4;
+      --surface: #ffffff;
+      --surface-alt: #f3f1ec;
+      --ink: #141413;
+      --ink-2: #4a4945;
+      --ink-3: #78766f;
+      --border: #e5e2da;
+      --border-strong: #d2cec2;
+      --ds: #1d4ed8;
+      --ds-soft: #eff6ff;
+      --ds-mid: #3b82f6;
+      --frontier: #64748b;
+      --frontier-soft: #f1f5f9;
+      --good: #047857;
+      --good-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --bad: #be123c;
+      --bad-soft: #fff1f2;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --shadow: 0 1px 2px rgba(20,20,19,0.04), 0 6px 20px rgba(20,20,19,0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans CJK TC", "Microsoft JhengHei", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(12px);
+      background: rgba(248, 247, 244, 0.88);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--ds);
+      box-shadow: 0 0 0 4px rgba(29,78,216,0.14);
+    }
+    .brand-sub {
+      color: var(--ink-3);
+      font-weight: 500;
+      font-size: 13px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .lang-btn:hover { color: var(--ink); }
+    .lang-btn.active {
+      background: var(--ink);
+      color: #fff;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 34px 24px 72px;
+    }
+
+    /* Hero */
+    .hero {
+      margin-bottom: 28px;
+    }
+    .eyebrow-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+    }
+    .pill.accent {
+      background: var(--ds-soft);
+      border-color: #bfdbfe;
+      color: var(--ds);
+    }
+    .hero h1 {
+      font-size: clamp(26px, 3.6vw, 40px);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero-sub {
+      font-size: 15.5px;
+      color: var(--ink-2);
+      max-width: 780px;
+    }
+
+    /* Verdict Banner */
+    .verdict {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ds);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 22px 0 28px;
+      box-shadow: var(--shadow);
+    }
+    .verdict-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ds);
+      margin-bottom: 6px;
+    }
+    .verdict-text {
+      font-size: 16.5px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--ink);
+    }
+    .verdict-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .vtag {
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+    }
+    .vtag.good { background: var(--good-soft); color: var(--good); }
+    .vtag.warn { background: var(--warn-soft); color: var(--warn); }
+    .vtag.bad  { background: var(--bad-soft);  color: var(--bad);  }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    @media (max-width: 920px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .kpi-grid { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 18px 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .kpi:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .kpi-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    .kpi-scope {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+      background: var(--surface-alt);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .kpi-val {
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .kpi-val small {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-left: 4px;
+    }
+    .kpi-bar-wrap {
+      margin: 12px 0 9px;
+      height: 7px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-bar-frontier {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .kpi-bar-ds {
+      position: absolute;
+      inset: 0 auto 0 0;
+      background: var(--ds);
+      border-radius: 999px;
+    }
+    .kpi-meta {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+    .kpi-gap {
+      margin-top: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--ink-3);
+    }
+
+    /* Section Header */
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      margin: 34px 0 14px;
+      flex-wrap: wrap;
+    }
+    .sec-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sec-desc {
+      font-size: 13.5px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Gap Dumbbell Chart */
+    .legend {
+      display: flex;
+      gap: 18px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      font-weight: 600;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 7px; }
+    .dot-ds { width: 11px; height: 11px; border-radius: 50%; background: var(--ds); }
+    .dot-fr { width: 11px; height: 11px; border-radius: 50%; background: #94a3b8; border: 2px solid #475569; }
+    .chart-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .crow {
+      display: grid;
+      grid-template-columns: 240px 1fr 122px;
+      align-items: center;
+      gap: 16px;
+    }
+    @media (max-width: 740px) {
+      .crow { grid-template-columns: 1fr; gap: 6px; padding-bottom: 10px; border-bottom: 1px dashed var(--border); }
+    }
+    .crow-label {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+    .crow-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-3);
+    }
+    .track {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+    }
+    .track-bg {
+      position: absolute;
+      left: 0; right: 0;
+      height: 4px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+    }
+    .track-grid {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .track-grid span {
+      position: absolute;
+      top: 4px; bottom: 4px;
+      width: 1px;
+      background: rgba(20,20,19,0.06);
+    }
+    .track-gap {
+      position: absolute;
+      height: 6px;
+      background: linear-gradient(90deg, rgba(29,78,216,0.22), rgba(100,116,139,0.28));
+      border-radius: 999px;
+    }
+    .node {
+      position: absolute;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      z-index: 2;
+    }
+    .node.ds {
+      background: var(--ds);
+      box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(29,78,216,0.16);
+    }
+    .node.fr {
+      background: #fff;
+      border: 3px solid #475569;
+    }
+    .crow-nums {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .crow-nums strong { color: var(--ds); font-weight: 800; }
+    .crow-nums span { color: var(--ink-3); font-size: 12px; }
+    .axis-labels {
+      display: grid;
+      grid-template-columns: 240px 1fr 122px;
+      gap: 16px;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-3);
+    }
+    @media (max-width: 740px) { .axis-labels { display: none; } }
+    .axis-ticks {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Two-Column Diagnostic Grid */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* HLE 2x2 Matrix */
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 92px 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      align-items: stretch;
+    }
+    .m-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-3);
+      text-align: center;
+      padding: 4px;
+    }
+    .m-row-head {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+      display: flex;
+      align-items: center;
+    }
+    .m-cell {
+      border-radius: var(--radius-sm);
+      padding: 14px 14px;
+      border: 1px solid transparent;
+    }
+    .m-cell .m-num {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+    .m-cell .m-sub {
+      font-size: 11.5px;
+      margin-top: 4px;
+      opacity: 0.85;
+    }
+    .m-high { background: #dbeafe; border-color: #93c5fd; color: #1e3a8a; }
+    .m-mid  { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+    .m-low  { background: #fef3c7; border-color: #fcd34d; color: #78350f; }
+    .m-vlow { background: #ffe4e6; border-color: #fda4af; color: #881337; }
+
+    /* Domain Mini Bars */
+    .domains {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 18px;
+    }
+    @media (max-width: 520px) { .domains { grid-template-columns: 1fr; } }
+    .dom-row {
+      display: grid;
+      grid-template-columns: 116px 1fr 44px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .dom-name { color: var(--ink-2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dom-track { height: 7px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+    .dom-fill { height: 100%; border-radius: 999px; background: var(--ds-mid); }
+    .dom-fill.weak { background: #e11d48; }
+    .dom-val { text-align: right; font-family: var(--font-mono); font-weight: 700; color: var(--ink); font-size: 11.5px; }
+
+    /* Strengths vs Limits */
+    .profile-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .pbox {
+      border-radius: var(--radius-sm);
+      padding: 15px 16px;
+      border: 1px solid var(--border);
+    }
+    .pbox.good { background: var(--good-soft); border-color: #a7f3d0; }
+    .pbox.bad  { background: var(--bad-soft);  border-color: #fecdd3; }
+    .pbox.note { background: var(--surface-alt); border-color: var(--border); }
+    .pbox-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pbox.good .pbox-title { color: var(--good); }
+    .pbox.bad  .pbox-title { color: var(--bad); }
+    .pbox.note .pbox-title { color: var(--ink); }
+    .pbox ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pbox li {
+      font-size: 13px;
+      color: var(--ink);
+      padding-left: 14px;
+      position: relative;
+      line-height: 1.5;
+    }
+    .pbox li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      font-weight: 900;
+      color: var(--ink-3);
+    }
+    .pbox.good li::before { color: var(--good); }
+    .pbox.bad  li::before { color: var(--bad); }
+
+    /* Filterable Table */
+    .filters {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .fbtn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .fbtn.active {
+      background: var(--ds);
+      border-color: var(--ds);
+      color: #fff;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 780px;
+    }
+    thead th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-3);
+      background: var(--surface-alt);
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      line-height: 1.48;
+    }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #fafaf7; }
+    tbody tr.hidden { display: none; }
+    .bname { font-weight: 750; color: var(--ink); }
+    .bver { display: block; font-size: 11.5px; color: var(--ink-3); margin-top: 2px; }
+    .score-main { font-weight: 800; color: var(--ds); font-variant-numeric: tabular-nums; }
+    .score-na { font-weight: 600; color: var(--ink-3); font-style: italic; }
+    .score-sub { display: block; font-size: 11.5px; color: var(--ink-2); margin-top: 3px; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .badge.full { background: var(--good-soft); color: var(--good); }
+    .badge.sub  { background: var(--warn-soft); color: var(--warn); }
+    .badge.na   { background: var(--surface-alt); color: var(--ink-3); }
+    .gap-pill {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--bad);
+      white-space: nowrap;
+    }
+    .note-cell { font-size: 12px; color: var(--ink-2); max-width: 290px; }
+
+    /* Failure Separation Strip */
+    .fail-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 920px) { .fail-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .fail-grid { grid-template-columns: 1fr; } }
+    .fcard {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+    .fcard-head {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+    .fcard-stat {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--bad);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 6px;
+    }
+    .fcard-stat.ok { color: var(--warn); }
+    .fcard-body {
+      font-size: 12px;
+      color: var(--ink-2);
+      line-height: 1.5;
+    }
+    .fcard-env {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 12.5px;
+      color: var(--ink-3);
+    }
+    .files {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .file-link {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-2);
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      transition: all 0.14s ease;
+    }
+    .file-link:hover {
+      border-color: var(--ds);
+      color: var(--ds);
+    }
+
+    @media print {
+      .topbar, .filters { display: none !important; }
+      body { background: #fff; }
+      .card, .kpi, .verdict, .table-wrap, .fcard { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>DeepSeek-V4.1-Flash-1214</span>
+      <span class="brand-sub" data-i18n="nav_sub"></span>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language Switcher">
+      <button class="lang-btn" data-lang="zh-CN">简体中文</button>
+      <button class="lang-btn" data-lang="zh-TW">繁體中文（臺灣）</button>
+      <button class="lang-btn" data-lang="en">English</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="eyebrow-row">
+      <span class="pill accent" data-i18n="tag_eval"></span>
+      <span class="pill">2026-12-14 → 12-15</span>
+      <span class="pill" data-i18n="tag_scale"></span>
+      <span class="pill" data-i18n="tag_judge"></span>
+    </div>
+    <h1 data-i18n="hero_title"></h1>
+    <p class="hero-sub" data-i18n="hero_sub"></p>
+  </section>
+
+  <!-- Executive Verdict -->
+  <section class="verdict">
+    <div class="verdict-label" data-i18n="verdict_label"></div>
+    <div class="verdict-text" data-i18n="verdict_text"></div>
+    <div class="verdict-tags" id="verdict-tags"></div>
+  </section>
+
+  <!-- 4 Headline KPI Cards -->
+  <section class="kpi-grid" id="kpi-grid"></section>
+
+  <!-- Capability Profile Dumbbell Chart -->
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title" data-i18n="sec_gap_title"></h2>
+      <p class="sec-desc" data-i18n="sec_gap_desc"></p>
+    </div>
+    <div class="legend">
+      <span class="legend-item"><span class="dot-ds"></span><span>DeepSeek-V4.1-Flash-1214</span></span>
+      <span class="legend-item"><span class="dot-fr"></span><span data-i18n="legend_frontier"></span></span>
+    </div>
+  </div>
+  <section class="card">
+    <div class="chart-rows" id="dumbbell-chart"></div>
+    <div class="axis-labels">
+      <div></div>
+      <div class="axis-ticks">
+        <span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span>
+      </div>
+      <div></div>
+    </div>
+  </section>
+
+  <!-- Diagnostic Two-Column: HLE 2x2 Matrix + Strengths/Limits -->
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title" data-i18n="sec_diag_title"></h2>
+      <p class="sec-desc" data-i18n="sec_diag_desc"></p>
+    </div>
+  </div>
+  <section class="two-col">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+        <h3 style="font-size:15px;font-weight:800;" data-i18n="hle_box_title"></h3>
+        <span style="font-size:12px;color:var(--ink-3);font-family:var(--font-mono);">n = 1,000 · 98.9% dual-judge</span>
+      </div>
+      <div class="matrix-grid" id="hle-matrix"></div>
+      <div class="domains" id="hle-domains"></div>
+    </div>
+
+    <div class="card">
+      <div class="profile-stack" id="profile-stack"></div>
+    </div>
+  </section>
+
+  <!-- Failure Separation: MODEL vs HARNESS -->
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title" data-i18n="sec_fail_title"></h2>
+      <p class="sec-desc" data-i18n="sec_fail_desc"></p>
+    </div>
+  </div>
+  <section class="fail-grid" id="fail-grid"></section>
+
+  <!-- All 7 Benchmarks Master Table -->
+  <div class="sec-head">
+    <div>
+      <h2 class="sec-title" data-i18n="sec_tbl_title"></h2>
+      <p class="sec-desc" data-i18n="sec_tbl_desc"></p>
+    </div>
+    <div class="filters" id="table-filters"></div>
+  </div>
+  <section class="table-wrap">
+    <table>
+      <thead id="tbl-head"></thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+  </section>
+
+  <!-- Footer & Artifact Links -->
+  <footer class="footer">
+    <div>
+      <div style="font-weight:700;color:var(--ink);margin-bottom:4px;" data-i18n="foot_title"></div>
+      <div data-i18n="foot_meta"></div>
+    </div>
+    <div class="files">
+      <a class="file-link" href="./results.csv">results.csv</a>
+      <a class="file-link" href="./results_zh-CN.csv">results_zh-CN.csv</a>
+      <a class="file-link" href="./results_zh-TW.csv">results_zh-TW.csv</a>
+      <a class="file-link" href="./summary.md">summary.md</a>
+      <a class="file-link" href="./summary_zh-CN.md">summary_zh-CN.md</a>
+      <a class="file-link" href="./summary_zh-TW.md">summary_zh-TW.md</a>
+      <a class="file-link" href="./configs.json">configs.json</a>
+      <a class="file-link" href="./commit_shas.json">commit_shas.json</a>
+      <a class="file-link" href="./data/arc_agi_3_per_game.csv">arc_agi_3_per_game.csv</a>
+      <a class="file-link" href="./data/frontiermath_erdos_per_problem.csv">erdos_per_problem.csv</a>
+    </div>
+  </footer>
+
+</main>
+
+<script>
+const I18N = {
+  "zh-CN": {
+    htmlLang: "zh-CN",
+    pageTitle: "DeepSeek-V4.1-Flash-1214 前沿基准独立评测简报",
+    nav_sub: "前沿基准独立评测",
+    tag_eval: "独立实测报告",
+    tag_scale: "1,135 题实例 · 3.15亿+ Tokens",
+    tag_judge: "双独立评委 · 官方未改代码",
+    hero_title: "DeepSeek-V4.1-Flash-1214 能力画像：强于 Agent 执行与纯文推理，弱于前沿通才推理",
+    hero_sub: "针对官方未发布的 7 项高难度前沿基准（4 项公开实测、3 项核验闭源），全面检验该模型在科研执行、专家知识、多模态世界模型与开放数学证明上的真实水平。",
+    verdict_label: "一句话结论",
+    verdict_text: "DeepSeek-V4.1-Flash-1214 尚未在广义高难度底层推理、专家参数知识、视觉交互世界模型或前沿数学证明上追平 Claude Fable 5.2 / GPT-6.2~6.3 Astra / Gemini 4 Neon；它的核心飞跃高度集中在「工具驱动的 Agent 执行」与「纯文本 STEM 符号推理」两条轴上。",
+    vtags: [
+      { cls: "good", text: "✓ Agent 生信科研执行强（可解 63.0%，提交零误判）" },
+      { cls: "good", text: "✓ 纯文本高难推理跃升（HLE 纯文推理 51.3%）" },
+      { cls: "warn", text: "△ 人类未解科研题可破 3/17（17.7%）" },
+      { cls: "bad",  text: "✕ 参数知识仅 19.8% 且严重过度自信" },
+      { cls: "bad",  text: "✕ 含图掉 19pp · ARC-AGI-3 仅 2.61% · Erdős 0/20" }
+    ],
+    kpis: [
+      {
+        name: "BioMysteryBench v11", scope: "Full 90/90", val: "54.4%", sub: "49/90",
+        dsPct: 63.0, frPct: 89.7,
+        meta: "人类可解 <b>63.0%</b>（45/45 提交 100% 精准）；人类未解 <b>17.7%</b>（3/17）；Preview 5×5 <b>64.0%</b>",
+        gap: "可解落后 Claude Opus 5.5 约 27 pp"
+      },
+      {
+        name: "HLE-Diamond", scope: "Full 1,000", val: "32.6%", sub: "±2.9%",
+        dsPct: 32.6, frPct: 77.2,
+        meta: "推理 <b>45.4%</b>（纯文 <b>51.3%</b> / 含图 32.0%）；知识 <b>19.8%</b>；双评委一致率 <b>98.9%</b>",
+        gap: "落后 Claude Fable 5.2 约 42–48 pp"
+      },
+      {
+        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
+        dsPct: 2.6, frPct: 81.2,
+        meta: "过 <b>19/183</b> 关，<b>16–19/25</b> 局过 L1+，<b>0/25</b> 通关（较前代 0.85% 升 ~3×）",
+        gap: "落后 Standard 榜首 Fable 5.2 约 78.6 pp"
+      },
+      {
+        name: "FrontierMath Erdős", scope: "20/68 切片", val: "0.0%", sub: "0/20",
+        dsPct: 0.0, frPct: 10.3,
+        meta: "<b>338</b> 次沙箱工具调用顺畅（C/SAT/SymPy/Lean），但 <b>0</b> 次编辑 Spec.lean",
+        gap: "GPT-6.2 Astra 为 10.3%（7/68，$300/72h）"
+      }
+    ],
+    sec_gap_title: "能力剖面：DeepSeek-V4.1-Flash-1214 vs. 顶尖闭源前沿",
+    sec_gap_desc: "按从强到弱排序——工具型科研执行与纯文推理最接近前沿，而专家知识、视觉世界模型与数学原创证明差距悬殊。",
+    legend_frontier: "顶尖闭源前沿参考",
+    dumbbell: [
+      { label: "BioMysteryBench · 人类可解", sub: "90 题全量中 n=73（Linux 沙箱 + 生信工具）", ds: 63.0, fr: 89.7, frName: "Opus 5.5", gap: "-26.7 pp" },
+      { label: "HLE-Diamond · 纯文推理", sub: "无图像闭卷推理（n=347，数学 49.2%）", ds: 51.3, fr: 87.0, frName: "GPT-6.3/Fable", gap: "~-35.7 pp" },
+      { label: "HLE-Diamond · 全量 1,000", sub: "500 推理 + 500 知识（含 272 含图题）", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
+      { label: "HLE-Diamond · 专家知识", sub: "Knowledge 分区（n=500，校准误差 55.2%）", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
+      { label: "BioMysteryBench · 人类未解", sub: "人类专家未解难题（n=17，攻克 3 题）", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
+      { label: "ARC-AGI-3 · 交互世界模型", sub: "25 款公开游戏 Standard 协议（RHAE）", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
+      { label: "FrontierMath Erdős · 开放证明", sub: "20/68 切片（30min 无文献 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+    ],
+    sec_diag_title: "核心诊断：为什么强在这儿、弱在那儿？",
+    sec_diag_desc: "左图揭示 HLE-Diamond 的「2.29× 知识断崖」与「-19.3 pp 视觉惩罚」；右栏提炼优势边界与底层瓶颈。",
+    hle_box_title: "HLE-Diamond 分区 × 模态 2×2 热力矩阵",
+    m_cols: ["纯文本 (Text)", "含图 (Image)"],
+    m_rows: ["Reasoning", "Knowledge"],
+    domains: [
+      { name: "数学 Math", val: 49.2 },
+      { name: "计算机 CS/AI", val: 42.1 },
+      { name: "物理 Physics", val: 41.0 },
+      { name: "化学 Chemistry", val: 33.8 },
+      { name: "生物/医学 Bio", val: 31.2 },
+      { name: "工程 Eng.", val: 29.3 },
+      { name: "人文社科 Hum.", val: 19.6, weak: true },
+      { name: "其他 Other", val: 16.8, weak: true }
+    ],
+    profile: {
+      goodTitle: "强在哪里（可直接投产的优势区）",
+      goodItems: [
+        "<b>工具链科研执行稳健</b>：BioMysteryBench 4,994 次 bash 调用无一次作弊，人类可解子集提交精确率 <b>100%（45/45）</b>，甚至独立攻克 3 道人类未解题。",
+        "<b>纯文本 STEM 符号推理跨越式提升</b>：HLE-Diamond 纯文推理 <b>51.3%</b>、数学 <b>49.2%</b>，较前代 DeepSeek-V4-Pro（~13–16%）提升 2–3 倍。",
+        "<b>高性价比开源 Agent 主力</b>：支持 262k 长上下文与高并发多轮 Agent 工具调用。"
+      ],
+      badTitle: "弱在哪里（与闭源前沿的硬核代差）",
+      badItems: [
+        "<b>长尾参数知识贫瘠 + 过度自信</b>：Knowledge 仅 <b>19.8%</b>，RMS 校准误差 <b>47.9%</b>，错题里 <b>39.2%</b> 声称信心 ≥90%。",
+        "<b>视觉空间与交互世界模型薄弱</b>：HLE 含图推理直降 <b>-19.3 pp</b>；ARC-AGI-3 仅 <b>2.61%</b>，复杂画面频繁撞上 32k token 思考空转。",
+        "<b>缺少原创数学证明抽象</b>：Erdős 20 题把 90% 预算耗在写 C/Python/SAT 搜小反例，从未发起一次 Lean 形式化证明。"
+      ],
+      noteTitle: "一句话选型建议",
+      noteItems: [
+        "把它当作<b>高吞吐开源 Agent 编程 / 生信数据管道 / 纯文数理主力</b>表现极佳；但若任务重度依赖<b>视觉推理、冷门专家知识或开放科研创新</b>，仍需顶尖闭源模型。"
+      ]
+    },
+    sec_fail_title: "失败归因：>96% 是模型本身能力限制（已剥离框架/环境问题）",
+    sec_fail_desc: "严格区分 MODEL FAILURE 与 HARNESS / TOOL / ENV FAILURE，确保分数真实可信。",
+    fails: [
+      { head: "HLE-Diamond (674 错)", stat: "95.5% 模型错答", ok: false,
+        body: "知识错答 <b>394</b> + 推理错答 <b>250</b> + 131k 截断 <b>30</b>（28 过度思考 / 2 复读循环）。",
+        env: "环境影响：1 例 API 报错已重试恢复；1 例评委解析异常经第二评委确认为错（0 偏差）。" },
+      { head: "BioMysteryBench (41 失分)", stat: "92.7% 轮数耗尽", ok: true,
+        body: "<b>38/41</b> 因过度验证触及 150 轮上限未提交（含 12 题已逼近正解）；仅 <b>3</b> 题误提交且全在人类未解集。",
+        env: "环境影响：2.43 亿 tokens 仅 1 次 HTTP 重试，0 崩溃，0 作弊。" },
+      { head: "ARC-AGI-3 (0/25 通关)", stat: "32k 思考空转", ok: false,
+        body: "Pass 1 出现 <b>86</b> 次 32k 截断（Pass 2 单局达 11–49 次），跨关卡视觉规则归纳失效。",
+        env: "环境影响：Pass 1 有 15 局受 300s 超时中止；Pass 2（1800s）4 局干净复测仅改均值 +0.13 pp。" },
+      { head: "FrontierMath Erdős (0/20)", stat: "0 次证明尝试", ok: false,
+        body: "321 次 bash / C / SAT / SymPy 执行顺畅，但全陷入小反例枚举，<b>0</b> 次编辑 Spec.lean。",
+        env: "环境影响：9/20 预算用尽后遇 Podman 回收锁（此时已 0 证明）；其余 11/20 干净经 Comparator 验真。" }
+    ],
+    sec_tbl_title: "全部 7 项前沿基准完整对照表",
+    sec_tbl_desc: "未开源基准严格标为不可用，不私自替换低版本或编造替代分。",
+    filter_all: "全部 (7)",
+    filter_eval: "已实测 (4)",
+    filter_na: "闭源不可复现 (3)",
+    th: ["Benchmark / 版本", "DeepSeek-V4.1-Flash-1214", "顶尖前沿模型", "Gap", "规模", "协议与核验说明"],
+    rows: [
+      { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 个封闭机制", ds: "不可公开复现", dsSub: "前代 DS-V4.1-Flash 榜单 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "闭源", badge: "na", note: "HF 仓库仅为 2 行占位，私有交互机制与探针未公开。" },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 关 · 0/25 通关 · 敏感性 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.6 pp", scope: "公开全量 25/25", badge: "full", note: "零先验视觉网格 Agent，150 步/局；前代 DS-V4.1-Flash Standard 为 0.85%。" },
+      { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 题", ds: "32.60% ± 2.91%", dsSub: "推理 45.4%（纯文 51.3%）· 知识 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "全量 1,000/1,000", badge: "full", note: "官方原版提示词与多模态，131k 上限；Qwen4-35B 32.6% / Gemma-4 32.5%（一致率 98.9%）。" },
+      { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 题物理", ds: "不可公开打分", dsSub: "前代 DS-V4.1-Flash-1017 榜单 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3%（GPT-6.3 84.0%）", gap: "—", scope: "私有 API", badge: "na", note: "题面公开，但真值与代码评测套件在 Artificial Analysis 私有接口后。" },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 开放题", ds: "0.0% (0/20)", dsSub: "0 证明 · 0 编辑 Spec.lean", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 20/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30min/题无文献（官方 $300/72h 含文献）。" },
+      { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "不可公开复现", dsSub: "私有仓库与 rubric", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "闭源", badge: "na", note: "真实代码库、任务与维护者合并 rubric 未开源。" },
+      { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · 90 题全量", ds: "54.44% ± 5.25%", dsSub: "可解 63.0% (46/73) · 未解 17.7% (3/17)", fr: "Opus 5.5 (可解) / Mythos (未解)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "全量 90/90", badge: "full", note: "官方 Inspect 套件 + 90 独立 Docker 容器，Qwen4-35B 评委，0 作弊，可解提交 100% 精准。" }
+    ],
+    foot_title: "可复现性与原始归档",
+    foot_meta: "模型：deepseek-ai/DeepSeek-V4.1-Flash-1214（262k 上下文）· 独立评委：Qwen4-35B-A3B & Gemma-4-31B · 全部 5 个官方仓库零改动。"
+  },
+
+  "zh-TW": {
+    htmlLang: "zh-TW",
+    pageTitle: "DeepSeek-V4.1-Flash-1214 前沿基準獨立評測簡報",
+    nav_sub: "前沿基準獨立評測",
+    tag_eval: "獨立實測報告",
+    tag_scale: "1,135 題實例 · 3.15億+ Tokens",
+    tag_judge: "雙獨立評審 · 官方未改程式碼",
+    hero_title: "DeepSeek-V4.1-Flash-1214 能力輪廓：強於 Agent 執行與純文推理，弱於前沿通才推理",
+    hero_sub: "針對官方未公布的 7 項高難度前沿基準（4 項公開實測、3 項查核封閉），精準檢視該模型在科研資料管線、專家知識、多模態世界模型與開放數學證明上的真實實力。",
+    verdict_label: "一句話結論",
+    verdict_text: "DeepSeek-V4.1-Flash-1214 尚未在廣義高難度底層推理、專家參數知識、視覺互動世界模型或前沿數學證明上追平 Claude Fable 5.2 / GPT-6.2~6.3 Astra / Gemini 4 Neon；它的核心躍進高度集中在「工具輔助的 Agent 執行」與「純文字 STEM 符號推理」兩大軸線。",
+    vtags: [
+      { cls: "good", text: "✓ Agent 生信科研執行強（可解 63.0%，提交零誤判）" },
+      { cls: "good", text: "✓ 純文字高難推理躍升（HLE 純文推理 51.3%）" },
+      { cls: "warn", text: "△ 人類未解科研題可破 3/17（17.7%）" },
+      { cls: "bad",  text: "✕ 參數知識僅 19.8% 且嚴重過度自信" },
+      { cls: "bad",  text: "✕ 含圖掉 19pp · ARC-AGI-3 僅 2.61% · Erdős 0/20" }
+    ],
+    kpis: [
+      {
+        name: "BioMysteryBench v11", scope: "Full 90/90", val: "54.4%", sub: "49/90",
+        dsPct: 63.0, frPct: 89.7,
+        meta: "人類可解 <b>63.0%</b>（45/45 提交 100% 精準）；人類未解 <b>17.7%</b>（3/17）；Preview 5×5 <b>64.0%</b>",
+        gap: "可解落後 Claude Opus 5.5 約 27 pp"
+      },
+      {
+        name: "HLE-Diamond", scope: "Full 1,000", val: "32.6%", sub: "±2.9%",
+        dsPct: 32.6, frPct: 77.2,
+        meta: "推理 <b>45.4%</b>（純文 <b>51.3%</b> / 含圖 32.0%）；知識 <b>19.8%</b>；雙評審一致率 <b>98.9%</b>",
+        gap: "落後 Claude Fable 5.2 約 42–48 pp"
+      },
+      {
+        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
+        dsPct: 2.6, frPct: 81.2,
+        meta: "過 <b>19/183</b> 關，<b>16–19/25</b> 款過 L1+，<b>0/25</b> 全破（較前代 0.85% 增 ~3×）",
+        gap: "落後 Standard 榜首 Fable 5.2 約 78.6 pp"
+      },
+      {
+        name: "FrontierMath Erdős", scope: "20/68 子集", val: "0.0%", sub: "0/20",
+        dsPct: 0.0, frPct: 10.3,
+        meta: "<b>338</b> 次沙盒工具呼叫順暢（C/SAT/SymPy/Lean），但 <b>0</b> 次編輯 Spec.lean",
+        gap: "GPT-6.2 Astra 為 10.3%（7/68，$300/72h）"
+      }
+    ],
+    sec_gap_title: "能力剖面：DeepSeek-V4.1-Flash-1214 vs. 頂尖封閉前沿",
+    sec_gap_desc: "依強弱排序——工具型科研執行與純文推理最逼近前沿，專家知識、視覺世界模型與原創數學證明則落差顯著。",
+    legend_frontier: "頂尖封閉前沿參考",
+    dumbbell: [
+      { label: "BioMysteryBench · 人類可解", sub: "90 題全量中 n=73（Linux 沙盒 + 生信工具）", ds: 63.0, fr: 89.7, frName: "Opus 5.5", gap: "-26.7 pp" },
+      { label: "HLE-Diamond · 純文推理", sub: "無圖片閉卷推理（n=347，數學 49.2%）", ds: 51.3, fr: 87.0, frName: "GPT-6.3/Fable", gap: "~-35.7 pp" },
+      { label: "HLE-Diamond · 全量 1,000", sub: "500 推理 + 500 知識（含 272 含圖題）", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
+      { label: "HLE-Diamond · 專家知識", sub: "Knowledge 分區（n=500，校準誤差 55.2%）", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
+      { label: "BioMysteryBench · 人類未解", sub: "人類專家未解難題（n=17，破解 3 題）", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
+      { label: "ARC-AGI-3 · 互動世界模型", sub: "25 款公開遊戲 Standard 協議（RHAE）", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
+      { label: "FrontierMath Erdős · 開放證明", sub: "20/68 子集（30分鐘無文獻 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+    ],
+    sec_diag_title: "核心診斷：為何強在這裡、弱在那裡？",
+    sec_diag_desc: "左圖直觀呈現 HLE-Diamond 的「2.29× 知識斷崖」與「-19.3 pp 視覺落差」；右欄統整優勢邊界與底層瓶頸。",
+    hle_box_title: "HLE-Diamond 分區 × 模態 2×2 熱力矩陣",
+    m_cols: ["純文字 (Text)", "含圖 (Image)"],
+    m_rows: ["Reasoning", "Knowledge"],
+    domains: [
+      { name: "數學 Math", val: 49.2 },
+      { name: "資工 CS/AI", val: 42.1 },
+      { name: "物理 Physics", val: 41.0 },
+      { name: "化學 Chemistry", val: 33.8 },
+      { name: "生物／醫學 Bio", val: 31.2 },
+      { name: "工程 Eng.", val: 29.3 },
+      { name: "人文社科 Hum.", val: 19.6, weak: true },
+      { name: "其他 Other", val: 16.8, weak: true }
+    ],
+    profile: {
+      goodTitle: "強項在哪裡（可直接導入實戰的優勢區）",
+      goodItems: [
+        "<b>工具鏈科研執行穩健</b>：BioMysteryBench 4,994 次 bash 呼叫零作弊，人類可解子集提交精確率 <b>100%（45/45）</b>，更獨立破解 3 題人類未解難題。",
+        "<b>純文字 STEM 符號推理跨代躍升</b>：HLE-Diamond 純文推理 <b>51.3%</b>、數學 <b>49.2%</b>，相較前代 DeepSeek-V4-Pro（~13–16%）成長 2–3 倍。",
+        "<b>高性價比開放權重 Agent 主力</b>：支援 262k 長上下文與高並行多輪 Agent 工具呼叫。"
+      ],
+      badTitle: "弱項在哪裡（與封閉前沿的結構性落差）",
+      badItems: [
+        "<b>長尾參數知識不足 + 過度自信</b>：Knowledge 僅 <b>19.8%</b>，RMS 校準誤差 <b>47.9%</b>，錯題裡有 <b>39.2%</b> 宣稱信心 ≥90%。",
+        "<b>視覺空間與互動世界模型薄弱</b>：HLE 含圖推理驟降 <b>-19.3 pp</b>；ARC-AGI-3 僅 <b>2.61%</b>，複雜畫面動輒撞上 32k token 思考空轉。",
+        "<b>缺乏原創數學證明抽象</b>：Erdős 20 題把 90% 預算花在寫 C/Python/SAT 搜小反例，從未啟動一次 Lean 形式化證明。"
+      ],
+      noteTitle: "一句話選型建議",
+      noteItems: [
+        "將它定位為<b>高吞吐開放權重 Agent 寫碼／生信資料管線／純文數理主力</b>非常出色；但若場景重度仰賴<b>視覺推理、冷門專家知識或原創科研探索</b>，仍建議採用頂尖封閉模型。"
+      ]
+    },
+    sec_fail_title: "失敗歸因：>96% 為模型自身限制（已嚴格剝離框架／環境因素）",
+    sec_fail_desc: "明確區隔 MODEL FAILURE 與 HARNESS / TOOL / ENV FAILURE，確保評測分數真實可信。",
+    fails: [
+      { head: "HLE-Diamond (674 錯)", stat: "95.5% 模型錯答", ok: false,
+        body: "知識錯答 <b>394</b> + 推理錯答 <b>250</b> + 131k 截斷 <b>30</b>（28 過度思考 / 2 重複迴圈）。",
+        env: "環境影響：1 筆 API 錯誤已重試補齊；1 筆評審解析異常經第二評審確認為錯（0 誤差）。" },
+      { head: "BioMysteryBench (41 失分)", stat: "92.7% 輪數耗盡", ok: true,
+        body: "<b>38/41</b> 因過度驗證觸及 150 輪上限未提交（含 12 題已逼近正解）；僅 <b>3</b> 題誤提交且全在人類未解集。",
+        env: "環境影響：2.43 億 tokens 僅 1 次 HTTP 重試，0 當機，0 作弊。" },
+      { head: "ARC-AGI-3 (0/25 全破)", stat: "32k 思考空轉", ok: false,
+        body: "Pass 1 發生 <b>86</b> 次 32k 截斷（Pass 2 單款達 11–49 次），跨關卡視覺規則歸納失敗。",
+        env: "環境影響：Pass 1 有 15 款受 300s 逾時中止；Pass 2（1800s）4 款乾淨複測僅變動均值 +0.13 pp。" },
+      { head: "FrontierMath Erdős (0/20)", stat: "0 次證明嘗試", ok: false,
+        body: "321 次 bash / C / SAT / SymPy 執行俐落，但全停留在小反例枚舉，<b>0</b> 次修改 Spec.lean。",
+        env: "環境影響：9/20 預算用盡後遇 Podman 回收鎖定（當時已 0 證明）；其餘 11/20 乾淨經 Comparator 驗真。" }
+    ],
+    sec_tbl_title: "全部 7 項前沿基準完整對照表",
+    sec_tbl_desc: "未開源基準皆嚴格標註為無法取得，不擅自替換舊版本或杜撰替代分數。",
+    filter_all: "全部 (7)",
+    filter_eval: "已實測 (4)",
+    filter_na: "封閉無法重現 (3)",
+    th: ["Benchmark / 版本", "DeepSeek-V4.1-Flash-1214", "頂尖前沿模型", "Gap", "規模", "協議與查核說明"],
+    rows: [
+      { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 項封閉機制", ds: "無法公開重現", dsSub: "前代 DS-V4.1-Flash 榜單 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "私有封閉", badge: "na", note: "HF 儲存庫僅為 2 行佔位，私有互動機制與探針未公開。" },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 關 · 0/25 全破 · 敏感度 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.6 pp", scope: "公開全量 25/25", badge: "full", note: "零先驗視覺網格 Agent，150 步／款；前代 DS-V4.1-Flash Standard 為 0.85%。" },
+      { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 題", ds: "32.60% ± 2.91%", dsSub: "推理 45.4%（純文 51.3%）· 知識 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "全量 1,000/1,000", badge: "full", note: "官方原版提示詞與多模態，131k 上限；Qwen4-35B 32.6% / Gemma-4 32.5%（一致率 98.9%）。" },
+      { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 題物理", ds: "無法公開給分", dsSub: "前代 DS-V4.1-Flash-1017 榜單 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3%（GPT-6.3 84.0%）", gap: "—", scope: "私有 API", badge: "na", note: "題目公開，但標準答案與程式碼測試套件置於 Artificial Analysis 私有伺服器。" },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 開放題", ds: "0.0% (0/20)", dsSub: "0 證明 · 0 編輯 Spec.lean", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 20/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30分鐘／題無文獻（官方 $300/72h 含文獻）。" },
+      { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "無法公開重現", dsSub: "私有儲存庫與 rubric", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "私有封閉", badge: "na", note: "真實程式碼庫、任務規格與維護者合併標準未開源。" },
+      { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · 90 題全量", ds: "54.44% ± 5.25%", dsSub: "可解 63.0% (46/73) · 未解 17.7% (3/17)", fr: "Opus 5.5 (可解) / Mythos (未解)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "全量 90/90", badge: "full", note: "官方 Inspect 框架 + 90 獨立 Docker 容器，Qwen4-35B 評審，0 作弊，可解提交 100% 精準。" }
+    ],
+    foot_title: "可重現性與原始封存檔",
+    foot_meta: "模型：deepseek-ai/DeepSeek-V4.1-Flash-1214（262k 上下文）· 獨立評審：Qwen4-35B-A3B & Gemma-4-31B · 全部 5 個官方儲存庫零修改。"
+  },
+
+  "en": {
+    htmlLang: "en",
+    pageTitle: "DeepSeek-V4.1-Flash-1214 — Independent Frontier Evaluation Brief",
+    nav_sub: "Independent Frontier Evaluation",
+    tag_eval: "Independent Measurement",
+    tag_scale: "1,135 Task Instances · 315M+ Tokens",
+    tag_judge: "Dual Judges · Unmodified Harnesses",
+    hero_title: "DeepSeek-V4.1-Flash-1214 Capability Brief: Strong Agent Executor, Not Yet Frontier Reasoner",
+    hero_sub: "An independent evaluation across 7 hard frontier benchmarks omitted from its release report (4 publicly evaluated end-to-end, 3 verified private) testing scientific execution, expert knowledge, visual world modeling, and mathematical research.",
+    verdict_label: "Executive Verdict",
+    verdict_text: "DeepSeek-V4.1-Flash-1214 is not yet competitive with top closed frontier models (Claude Fable 5.2, GPT-6.2/6.3 Astra, Gemini 4 Neon) in broad difficult reasoning, expert knowledge, visual world modeling, or original math proofs — its standout gains are concentrated in tool-grounded agent execution and text-only STEM reasoning.",
+    vtags: [
+      { cls: "good", text: "✓ Strong Bioinformatics Agent (63.0% solvable, 100% submit precision)" },
+      { cls: "good", text: "✓ Sharp Text-Only Reasoning Leap (51.3% HLE Text Reasoning)" },
+      { cls: "warn", text: "△ Solves 3/17 (17.7%) Human-Unsolved Bio Mysteries" },
+      { cls: "bad",  text: "✕ Sparse Knowledge (19.8%) & High Overconfidence" },
+      { cls: "bad",  text: "✕ -19pp Vision Drop · 2.61% ARC-AGI-3 · 0/20 Erdős" }
+    ],
+    kpis: [
+      {
+        name: "BioMysteryBench v11", scope: "Full 90/90", val: "54.4%", sub: "49/90",
+        dsPct: 63.0, frPct: 89.7,
+        meta: "Human-solvable <b>63.0%</b> (45/45 submits 100% accurate); Human-unsolved <b>17.7%</b> (3/17); Preview 5×5 <b>64.0%</b>",
+        gap: "-26.7 pp vs Claude Opus 5.5 (solvable)"
+      },
+      {
+        name: "HLE-Diamond", scope: "Full 1,000", val: "32.6%", sub: "±2.9%",
+        dsPct: 32.6, frPct: 77.2,
+        meta: "Reasoning <b>45.4%</b> (Text <b>51.3%</b> / Image 32.0%); Knowledge <b>19.8%</b>; Dual-judge agreement <b>98.9%</b>",
+        gap: "-42 to -48 pp vs Claude Fable 5.2"
+      },
+      {
+        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
+        dsPct: 2.6, frPct: 81.2,
+        meta: "<b>19/183</b> levels cleared, <b>16–19/25</b> reach L1+, <b>0/25</b> won (~3× over prior 0.85%)",
+        gap: "-78.6 pp vs Fable 5.2 (Standard)"
+      },
+      {
+        name: "FrontierMath Erdős", scope: "20/68 Slice", val: "0.0%", sub: "0/20",
+        dsPct: 0.0, frPct: 10.3,
+        meta: "<b>338</b> smooth sandbox tool calls (C/SAT/SymPy/Lean), yet <b>0</b> edits to Spec.lean",
+        gap: "GPT-6.2 Astra: 10.3% (7/68 at $300/72h)"
+      }
+    ],
+    sec_gap_title: "Capability Profile: DeepSeek-V4.1-Flash-1214 vs. Closed Frontier",
+    sec_gap_desc: "Sorted strongest to weakest — closest to frontier on tool-grounded data execution and text STEM reasoning; widest gaps on visual world models and parametric knowledge.",
+    legend_frontier: "Top Closed Frontier Reference",
+    dumbbell: [
+      { label: "BioMysteryBench · Solvable", sub: "n=73 of 90 full tasks (Linux sandbox + bio tools)", ds: 63.0, fr: 89.7, frName: "Opus 5.5", gap: "-26.7 pp" },
+      { label: "HLE-Diamond · Text Reasoning", sub: "Text-only closed-book (n=347; Math 49.2%)", ds: 51.3, fr: 87.0, frName: "GPT-6.3/Fable", gap: "~-35.7 pp" },
+      { label: "HLE-Diamond · Full 1,000", sub: "500 reasoning + 500 knowledge (272 w/ images)", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
+      { label: "HLE-Diamond · Knowledge", sub: "Knowledge split (n=500; 55.2% RMS calib err)", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
+      { label: "BioMysteryBench · Unsolved", sub: "Human-unsolved mysteries (n=17; 3 cracked)", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
+      { label: "ARC-AGI-3 · World Modeling", sub: "25 public games, Standard protocol (RHAE)", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
+      { label: "FrontierMath Erdős · Proofs", sub: "20/68 slice (30m closed-book vs $300/72h)", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+    ],
+    sec_diag_title: "Core Diagnostics: Why It Excels Here and Breaks There",
+    sec_diag_desc: "Left: HLE-Diamond's 2.29× knowledge cliff and -19.3 pp vision penalty. Right: Deployment strengths vs. structural bottlenecks.",
+    hle_box_title: "HLE-Diamond 2×2 Partition × Modality Matrix",
+    m_cols: ["Text-Only", "Multimodal Image"],
+    m_rows: ["Reasoning", "Knowledge"],
+    domains: [
+      { name: "Math", val: 49.2 },
+      { name: "CS / AI", val: 42.1 },
+      { name: "Physics", val: 41.0 },
+      { name: "Chemistry", val: 33.8 },
+      { name: "Biology / Med", val: 31.2 },
+      { name: "Engineering", val: 29.3 },
+      { name: "Humanities", val: 19.6, weak: true },
+      { name: "Other", val: 16.8, weak: true }
+    ],
+    profile: {
+      goodTitle: "Where It Excels (Production Strengths)",
+      goodItems: [
+        "<b>Reliable Tool-Grounded Science Execution</b>: 4,994 bash calls on BioMysteryBench with 0 cheating, <b>100% precision (45/45)</b> on solvable submits, plus 3 human-unsolved wins.",
+        "<b>Major Leap in Text-Only STEM Reasoning</b>: <b>51.3%</b> HLE Text Reasoning & <b>49.2%</b> Math — a 2–3× jump over earlier DeepSeek-V4-Pro (~13–16%).",
+        "<b>Strong Open-Weight Agent Utility</b>: Supports 262k long context and reliable multi-turn agent tool use."
+      ],
+      badTitle: "Where It Falls Behind (25–75 pp Frontier Gap)",
+      badItems: [
+        "<b>Sparse Knowledge & Miscalibration</b>: Only <b>19.8%</b> on HLE Knowledge; <b>47.9%</b> RMS calibration error; <b>39.2%</b> of wrong answers state ≥90% confidence.",
+        "<b>Weak Visual & Interactive World Modeling</b>: <b>-19.3 pp</b> drop on image reasoning; <b>2.61%</b> on ARC-AGI-3 with frequent 32k-token thinking spirals.",
+        "<b>No Original Proof Invention</b>: Spent ~90% of Erdős budget writing C/Python/SAT search scripts; <b>0</b> Lean proof attempts."
+      ],
+      noteTitle: "Bottom-Line Guidance",
+      noteItems: [
+        "An outstanding <b>open-weight workhorse for coding agents, bioinformatics pipelines, and text STEM tasks</b> — but still clearly behind top closed frontier models on <b>multimodal reasoning, broad expert knowledge, and open research discovery</b>."
+      ]
+    },
+    sec_fail_title: "Failure Attribution: >96% Genuine Model Limits (Harness Issues Isolated)",
+    sec_fail_desc: "Strict separation of MODEL FAILURE vs. HARNESS / TOOL / ENV FAILURE across every runnable benchmark.",
+    fails: [
+      { head: "HLE-Diamond (674 misses)", stat: "95.5% Wrong Stop", ok: false,
+        body: "<b>394</b> knowledge misses + <b>250</b> reasoning misses + <b>30</b> 131k truncations (28 coherent overthinking, 2 loops).",
+        env: "Env impact: 1 API error recovered on retry; 1 Judge-1 parse miss confirmed 'no' by Judge-2 (0 bias)." },
+      { head: "BioMysteryBench (41 misses)", stat: "92.7% Msg Limit", ok: true,
+        body: "<b>38/41</b> over-verified until hitting 150-msg cap without submitting (12 near-correct); only <b>3</b> wrong submits (all human-unsolved).",
+        env: "Env impact: 1 HTTP retry across 243M tokens, 0 container crashes, 0 cheating flags." },
+      { head: "ARC-AGI-3 (0/25 won)", stat: "32k Token Spirals", ok: false,
+        body: "<b>86</b> 32k truncations in Pass 1 (11–49/game in clean Pass 2); fails to generalize mechanics past Level 1.",
+        env: "Env impact: Pass 1 had 15 games hit 300s timeout; 4 clean Pass 2 retries (1800s) shifted mean only +0.13 pp." },
+      { head: "FrontierMath Erdős (0/20)", stat: "0 Proof Edits", ok: false,
+        body: "321 bash / C / SAT / SymPy calls ran cleanly, but fixated on finite counterexamples with <b>0</b> Spec.lean edits.",
+        env: "Env impact: 9/20 hit post-timeout Podman lock after budget expired with 0 edits; 11/20 cleanly Comparator-verified." }
+    ],
+    sec_tbl_title: "Complete 7-Benchmark Comparison Table",
+    sec_tbl_desc: "Private benchmarks are explicitly marked unavailable — zero version substitutions or fabricated approximations.",
+    filter_all: "All (7)",
+    filter_eval: "Evaluated (4)",
+    filter_na: "Unavailable (3)",
+    th: ["Benchmark / Version", "DeepSeek-V4.1-Flash-1214", "Best Frontier Model", "Gap", "Scope", "Protocol & Verification Notes"],
+    rows: [
+      { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 sealed mechanisms", ds: "Unavailable", dsSub: "Prior DS-V4.1-Flash published: 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "Private", badge: "na", note: "HF repo is a 2-line stub; sealed mechanisms & probes withheld." },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 lvls · 0/25 won · sens. 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2% (GPT-6.2 70.3%)", gap: "-78.6 pp", scope: "Full Public 25/25", badge: "full", note: "Zero-prior visual-grid agent, 150 actions/game; prior DS-V4.1-Flash Standard: 0.85%." },
+      { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 Qs", ds: "32.60% ± 2.91%", dsSub: "Reas. 45.4% (Text 51.3%) · Know. 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "Full 1,000/1,000", badge: "full", note: "Verbatim official prompt & images, 131k cap; Qwen4-35B 32.6% vs Gemma-4 32.5% (98.9% agree)." },
+      { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 physics tasks", ds: "Unavailable", dsSub: "Prior DS-V4.1-Flash-1017 published: 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3% (GPT-6.3 84.0%)", gap: "—", scope: "Private API", badge: "na", note: "Prompts open, but ground-truth answers & test suites gated behind Artificial Analysis API." },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 open problems", ds: "0.0% (0/20)", dsSub: "0 proofs · 0 Spec.lean edits", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "Subset 20/68", badge: "sub", note: "Unmodified official harness + Lean FRO Comparator; 30m closed-book vs Epoch $300/72h + lit." },
+      { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "Unavailable", dsSub: "Proprietary repos & rubrics", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "Private", badge: "na", note: "Private repositories, specs, and maintainer mergeability rubrics withheld." },
+      { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · Full 90 tasks", ds: "54.44% ± 5.25%", dsSub: "Solvable 63.0% (46/73) · Unsolved 17.7% (3/17)", fr: "Opus 5.5 (solv.) / Mythos (unsolv.)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "Full 90/90", badge: "full", note: "Official Inspect harness + 90 local Docker containers, Qwen4-35B grader, 0 cheating, 100% solvable submit precision." }
+    ],
+    foot_title: "Reproducibility & Full Archive",
+    foot_meta: "Model: deepseek-ai/DeepSeek-V4.1-Flash-1214 (262k context) · Independent Judges: Qwen4-35B-A3B & Gemma-4-31B · All 5 canonical repos unmodified."
+  }
+};
+
+let currentLang = "zh-CN";
+let currentFilter = "all";
+
+function detectInitialLang() {
+  const params = new URLSearchParams(window.location.search);
+  const q = params.get("lang") || window.location.hash.replace("#", "");
+  if (I18N[q]) return q;
+  try {
+    const saved = localStorage.getItem("dsv41_report_lang");
+    if (I18N[saved]) return saved;
+  } catch (e) {}
+  return "zh-CN";
+}
+
+function render(lang) {
+  const t = I18N[lang] || I18N["zh-CN"];
+  currentLang = lang;
+  document.documentElement.lang = t.htmlLang;
+  document.title = t.pageTitle;
+  try { localStorage.setItem("dsv41_report_lang", lang); } catch (e) {}
+
+  document.querySelectorAll(".lang-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.lang === lang);
+  });
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.dataset.i18n;
+    if (t[k] !== undefined) el.textContent = t[k];
+  });
+
+  // Verdict tags
+  document.getElementById("verdict-tags").innerHTML = t.vtags
+    .map(v => `<span class="vtag ${v.cls}">${v.text}</span>`).join("");
+
+  // KPIs
+  document.getElementById("kpi-grid").innerHTML = t.kpis.map(k => `
+    <article class="kpi">
+      <div>
+        <div class="kpi-top">
+          <span class="kpi-name">${k.name}</span>
+          <span class="kpi-scope">${k.scope}</span>
+        </div>
+        <div class="kpi-val">${k.val}<small>${k.sub}</small></div>
+        <div class="kpi-bar-wrap" title="DeepSeek ${k.dsPct}% vs Frontier ${k.frPct}%">
+          <div class="kpi-bar-frontier" style="width:${k.frPct}%"></div>
+          <div class="kpi-bar-ds" style="width:${k.dsPct}%"></div>
+        </div>
+        <div class="kpi-meta">${k.meta}</div>
+      </div>
+      <div class="kpi-gap">${k.gap}</div>
+    </article>
+  `).join("");
+
+  // Dumbbell chart
+  document.getElementById("dumbbell-chart").innerHTML = t.dumbbell.map(d => {
+    const left = Math.min(d.ds, d.fr);
+    const width = Math.max(0, Math.abs(d.fr - d.ds));
+    return `
+      <div class="crow">
+        <div class="crow-label">${d.label}<span class="crow-sub">${d.sub}</span></div>
+        <div class="track">
+          <div class="track-grid">
+            <span style="left:0%"></span><span style="left:25%"></span>
+            <span style="left:50%"></span><span style="left:75%"></span><span style="left:100%"></span>
+          </div>
+          <div class="track-bg"></div>
+          <div class="track-gap" style="left:${left}%;width:${width}%"></div>
+          <div class="node fr" style="left:${d.fr}%" title="${d.frName}: ${d.fr}%"></div>
+          <div class="node ds" style="left:${d.ds}%" title="DeepSeek-V4.1-Flash-1214: ${d.ds}%"></div>
+        </div>
+        <div class="crow-nums"><strong>${d.ds.toFixed(1)}%</strong> <span>/ ${d.fr.toFixed(1)}%</span><br><span>${d.gap}</span></div>
+      </div>
+    `;
+  }).join("");
+
+  // HLE 2x2 Matrix
+  document.getElementById("hle-matrix").innerHTML = `
+    <div></div>
+    <div class="m-head">${t.m_cols[0]}</div>
+    <div class="m-head">${t.m_cols[1]}</div>
+    <div class="m-row-head">${t.m_rows[0]}</div>
+    <div class="m-cell m-high"><div class="m-num">51.3%</div><div class="m-sub">178 / 347</div></div>
+    <div class="m-cell m-mid"><div class="m-num">32.0%</div><div class="m-sub">49 / 153 (−19.3 pp)</div></div>
+    <div class="m-row-head">${t.m_rows[1]}</div>
+    <div class="m-cell m-low"><div class="m-num">21.3%</div><div class="m-sub">81 / 381</div></div>
+    <div class="m-cell m-vlow"><div class="m-num">15.1%</div><div class="m-sub">18 / 119 (−6.1 pp)</div></div>
+  `;
+
+  // HLE Domains
+  document.getElementById("hle-domains").innerHTML = t.domains.map(d => `
+    <div class="dom-row">
+      <div class="dom-name">${d.name}</div>
+      <div class="dom-track"><div class="dom-fill ${d.weak ? "weak" : ""}" style="width:${d.val * 1.8}%"></div></div>
+      <div class="dom-val">${d.val.toFixed(1)}%</div>
+    </div>
+  `).join("");
+
+  // Strengths vs Limits
+  const p = t.profile;
+  document.getElementById("profile-stack").innerHTML = `
+    <div class="pbox good">
+      <div class="pbox-title">▲ ${p.goodTitle}</div>
+      <ul>${p.goodItems.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+    <div class="pbox bad">
+      <div class="pbox-title">▼ ${p.badTitle}</div>
+      <ul>${p.badItems.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+    <div class="pbox note">
+      <div class="pbox-title">◆ ${p.noteTitle}</div>
+      <ul>${p.noteItems.map(x => `<li>${x}</li>`).join("")}</ul>
+    </div>
+  `;
+
+  // Failure cards
+  document.getElementById("fail-grid").innerHTML = t.fails.map(f => `
+    <div class="fcard">
+      <div class="fcard-head">${f.head}</div>
+      <div class="fcard-stat ${f.ok ? "ok" : ""}">${f.stat}</div>
+      <div class="fcard-body">${f.body}</div>
+      <div class="fcard-env">${f.env}</div>
+    </div>
+  `).join("");
+
+  // Table Filters
+  document.getElementById("table-filters").innerHTML = [
+    ["all", t.filter_all],
+    ["eval", t.filter_eval],
+    ["na", t.filter_na]
+  ].map(([k, lbl]) => `<button class="fbtn ${currentFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`).join("");
+
+  document.querySelectorAll(".fbtn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentFilter = btn.dataset.filter;
+      applyTableFilter();
+    });
+  });
+
+  // Table Head & Body
+  document.getElementById("tbl-head").innerHTML = `<tr>${t.th.map(h => `<th>${h}</th>`).join("")}</tr>`;
+  document.getElementById("tbl-body").innerHTML = t.rows.map(r => `
+    <tr data-status="${r.status}">
+      <td><span class="bname">${r.name}</span><span class="bver">${r.ver}</span></td>
+      <td><span class="${r.status === "eval" ? "score-main" : "score-na"}">${r.ds}</span><span class="score-sub">${r.dsSub}</span></td>
+      <td><strong>${r.fr}</strong><span class="score-sub">${r.frScore}</span></td>
+      <td><span class="${r.gap === "—" ? "score-na" : "gap-pill"}">${r.gap}</span></td>
+      <td><span class="badge ${r.badge}">${r.scope}</span></td>
+      <td class="note-cell">${r.note}</td>
+    </tr>
+  `).join("");
+
+  applyTableFilter();
+}
+
+function applyTableFilter() {
+  document.querySelectorAll(".fbtn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.filter === currentFilter);
+  });
+  document.querySelectorAll("#tbl-body tr").forEach(tr => {
+    const show = currentFilter === "all" || tr.dataset.status === currentFilter;
+    tr.classList.toggle("hidden", !show);
+  });
+}
+
+document.querySelectorAll(".lang-btn").forEach(btn => {
+  btn.addEventListener("click", () => render(btn.dataset.lang));
+});
+
+render(detectInitialLang());
+</script>
+</body>
+</html>

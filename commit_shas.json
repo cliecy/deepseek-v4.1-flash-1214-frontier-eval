@@ -1,0 +1,57 @@
+{
+  "generated_at_utc": "2026-12-15T13:34:44.044509+00:00",
+  "repositories": {
+    "ARC-AGI": {
+      "remote_url": "https://github.com/arcprize/ARC-AGI.git",
+      "commit_sha": "f2e6fee26aba92243cf768a01c8e9f08b8579a31",
+      "commit_date": "2026-11-12T16:21:05-05:00",
+      "commit_subject": "Validate local action data before advancing games (#24)",
+      "working_tree_clean": true
+    },
+    "ARC-AGI-3-Agents": {
+      "remote_url": "https://github.com/arcprize/ARC-AGI-3-Agents.git",
+      "commit_sha": "4743e7d0aaae0ded0d98a89a7e282e63564cd58b",
+      "commit_date": "2026-08-03T13:35:02-07:00",
+      "commit_subject": "Replace three.arcprize.org with arcprize.org (#74)",
+      "working_tree_clean": true
+    },
+    "LeanOpenProblems": {
+      "remote_url": "https://github.com/epoch-research/LeanOpenProblems.git",
+      "commit_sha": "6d71225ff2a3793a48d85b46c8c329d6046c473d",
+      "commit_date": "2026-10-28T16:43:12Z",
+      "commit_subject": "Upgrade inspect-swarm to 0.2.1 and use its shared_memory defaults (#83)",
+      "working_tree_clean": true
+    },
+    "biomysterybench-inspect": {
+      "remote_url": "https://github.com/safer-ai/biomysterybench-inspect.git",
+      "commit_sha": "4c7952de021d4229b826490ec8bf73f7c6702d15",
+      "commit_date": "2026-10-16T12:51:04+01:00",
+      "commit_subject": "docs: remove organisation references from the README",
+      "working_tree_clean": true
+    },
+    "hle": {
+      "remote_url": "https://github.com/centerforaisafety/hle.git",
+      "commit_sha": "22ed3074b1e7b134bcbc09028d0ba320839b0655",
+      "commit_date": "2026-09-23T15:38:47Z",
+      "commit_subject": "Block all jsDelivr hosts including npm and API paths",
+      "working_tree_clean": true
+    }
+  },
+  "huggingface_datasets": {
+    "cais/hle-diamond": {
+      "revision_sha": "04eeb7efa7e3e4f83a00cbd5ce436a38fd5dda23"
+    },
+    "Anthropic/BioMysteryBench-preview": {
+      "revision_sha": "51c9024021b8989a0cb06ae623b02f90d14c2da3"
+    },
+    "Anthropic/BioMysteryBench-full": {
+      "revision_sha": "b5a889c4757214ec9a6ade876b734f920a7799db"
+    }
+  },
+  "lean_formal_conjectures_pin": {
+    "repo": "google-deepmind/formal-conjectures",
+    "commit_sha": "f5f23b44304be14f7caf502e4fecb7beecdcfa73",
+    "docker_agent_image": "localhost/leanopenproblems:LeanOpenProblems_agent_0.1.11rc11_fc_f5f23b44304b",
+    "docker_comparator_image": "localhost/leanopenproblems:LeanOpenProblems_comparator_0.1.11rc11_fc_f5f23b44304b"
+  }
+}
