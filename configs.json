@@ -45,7 +45,7 @@
       "notes": "Answers & test suites gated behind Artificial Analysis private evaluation API."
     },
     "5_FrontierMath_Erdos": {
-      "status": "EVALUATED_32_OF_68_BACKFILL_IN_PROGRESS",
+      "status": "EVALUATED_FULL_68_OF_68",
       "version": "Epoch AI LeanOpenProblems apn_erdos subset=bloom_selection (68 open; commit 6d71225f; formal-conjectures f5f23b44304b)",
       "inference_params": {
         "agent_type": "deep",
