@@ -851,7 +851,7 @@ const I18N = {
     pageTitle: "DeepSeek-V4.1-Flash-1214 前沿基准独立评测简报",
     nav_sub: "前沿基准独立评测",
     tag_eval: "独立实测报告",
-    tag_scale: "1,135 题实例 · 3.15亿+ Tokens",
+    tag_scale: "1,147 题实例 · 4.15亿+ Tokens",
     tag_judge: "双独立评委 · 官方未改代码",
     hero_title: "DeepSeek-V4.1-Flash-1214 能力画像：强于 Agent 执行与纯文推理，弱于前沿通才推理",
     hero_sub: "针对官方未发布的 7 项高难度前沿基准（4 项公开实测、3 项核验闭源），全面检验该模型在科研执行、专家知识、多模态世界模型与开放数学证明上的真实水平。",
@@ -862,7 +862,7 @@ const I18N = {
       { cls: "good", text: "✓ 纯文本高难推理跃升（HLE 纯文推理 51.3%）" },
       { cls: "warn", text: "△ 人类未解科研题可破 3/17（17.7%）" },
       { cls: "bad",  text: "✕ 参数知识仅 19.8% 且严重过度自信" },
-      { cls: "bad",  text: "✕ 含图掉 19pp · ARC-AGI-3 仅 2.61% · Erdős 0/20" }
+      { cls: "bad",  text: "✕ 含图掉 19pp · ARC-AGI-3 仅 3.20% · Erdős 0/32" }
     ],
     kpis: [
       {
@@ -878,15 +878,15 @@ const I18N = {
         gap: "落后 Claude Fable 5.2 约 42–48 pp"
       },
       {
-        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
-        dsPct: 2.6, frPct: 81.2,
-        meta: "过 <b>19/183</b> 关，<b>16–19/25</b> 局过 L1+，<b>0/25</b> 通关（较前代 0.85% 升 ~3×）",
-        gap: "落后 Standard 榜首 Fable 5.2 约 78.6 pp"
+        name: "ARC-AGI-3", scope: "Public 25/25 干净", val: "3.20%", sub: "RHAE",
+        dsPct: 3.2, frPct: 81.2,
+        meta: "全量 0 超时：过 <b>24/183</b> 关，<b>18/25</b> 局过 L1+，<b>5/25</b> 过 L2+（vc33 L3 <b>18.2%</b>），<b>0/25</b> 通关",
+        gap: "落后 Standard 榜首 Fable 5.2 约 78.0 pp"
       },
       {
-        name: "FrontierMath Erdős", scope: "20/68 切片", val: "0.0%", sub: "0/20",
+        name: "FrontierMath Erdős", scope: "32/68（补跑中）", val: "0.0%", sub: "0/32",
         dsPct: 0.0, frPct: 10.3,
-        meta: "<b>338</b> 次沙箱工具调用顺畅（C/SAT/SymPy/Lean），但 <b>0</b> 次编辑 Spec.lean",
+        meta: "<b>800</b> 次沙箱工具调用顺畅（C/SAT/SymPy/Lean）；5 题改 Spec.lean、3 题提交均被 Comparator 驳回",
         gap: "GPT-6.2 Astra 为 10.3%（7/68，$300/72h）"
       }
     ],
@@ -899,8 +899,8 @@ const I18N = {
       { label: "HLE-Diamond · 全量 1,000", sub: "500 推理 + 500 知识（含 272 含图题）", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
       { label: "HLE-Diamond · 专家知识", sub: "Knowledge 分区（n=500，校准误差 55.2%）", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
       { label: "BioMysteryBench · 人类未解", sub: "人类专家未解难题（n=17，攻克 3 题）", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
-      { label: "ARC-AGI-3 · 交互世界模型", sub: "25 款公开游戏 Standard 协议（RHAE）", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
-      { label: "FrontierMath Erdős · 开放证明", sub: "20/68 切片（30min 无文献 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+      { label: "ARC-AGI-3 · 交互世界模型", sub: "25 款公开游戏全量干净（0 API 错，RHAE）", ds: 3.2, fr: 81.2, frName: "Fable 5.2", gap: "-78.0 pp" },
+      { label: "FrontierMath Erdős · 开放证明", sub: "32/68 切片补跑中（30min 无文献 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
     ],
     sec_diag_title: "核心诊断：为什么强在这儿、弱在那儿？",
     sec_diag_desc: "左图揭示 HLE-Diamond 的「2.29× 知识断崖」与「-19.3 pp 视觉惩罚」；右栏提炼优势边界与底层瓶颈。",
@@ -927,8 +927,8 @@ const I18N = {
       badTitle: "弱在哪里（与闭源前沿的硬核代差）",
       badItems: [
         "<b>长尾参数知识贫瘠 + 过度自信</b>：Knowledge 仅 <b>19.8%</b>，RMS 校准误差 <b>47.9%</b>，错题里 <b>39.2%</b> 声称信心 ≥90%。",
-        "<b>视觉空间与交互世界模型薄弱</b>：HLE 含图推理直降 <b>-19.3 pp</b>；ARC-AGI-3 仅 <b>2.61%</b>，复杂画面频繁撞上 32k token 思考空转。",
-        "<b>缺少原创数学证明抽象</b>：Erdős 20 题把 90% 预算耗在写 C/Python/SAT 搜小反例，从未发起一次 Lean 形式化证明。"
+        "<b>视觉空间与交互世界模型薄弱</b>：HLE 含图推理直降 <b>-19.3 pp</b>；ARC-AGI-3 全量干净复测仅 <b>3.20%</b>，复杂画面频繁撞上 32k token 思考空转（556 次）。",
+        "<b>缺少原创数学证明抽象</b>：Erdős 32 题累计 800 次工具调用多用于写 C/Python/SAT 搜小反例，仅 5 题尝试改 Spec.lean、3 题提交均因 sorryAx 未通过。"
       ],
       noteTitle: "一句话选型建议",
       noteItems: [
@@ -945,11 +945,11 @@ const I18N = {
         body: "<b>38/41</b> 因过度验证触及 150 轮上限未提交（含 12 题已逼近正解）；仅 <b>3</b> 题误提交且全在人类未解集。",
         env: "环境影响：2.43 亿 tokens 仅 1 次 HTTP 重试，0 崩溃，0 作弊。" },
       { head: "ARC-AGI-3 (0/25 通关)", stat: "32k 思考空转", ok: false,
-        body: "Pass 1 出现 <b>86</b> 次 32k 截断（Pass 2 单局达 11–49 次），跨关卡视觉规则归纳失效。",
-        env: "环境影响：Pass 1 有 15 局受 300s 超时中止；Pass 2（1800s）4 局干净复测仅改均值 +0.13 pp。" },
-      { head: "FrontierMath Erdős (0/20)", stat: "0 次证明尝试", ok: false,
-        body: "321 次 bash / C / SAT / SymPy 执行顺畅，但全陷入小反例枚举，<b>0</b> 次编辑 Spec.lean。",
-        env: "环境影响：9/20 预算用尽后遇 Podman 回收锁（此时已 0 证明）；其余 11/20 干净经 Comparator 验真。" }
+        body: "全量 25/25 干净复测共出现 <b>556</b> 次 32k 截断（单局高达 11–64 次），18/25 过 L1+ 但跨关卡世界模型仍崩溃。",
+        env: "环境影响：Pass 1 的 15 局 300s 超时已 100% 用 1800s 复测补齐（0 API 错），均值仅由 2.61% 升至 3.20%（+0.59 pp）。" },
+      { head: "FrontierMath Erdős (0/32)", stat: "均未过验真", ok: false,
+        body: "702 次 bash / C / SAT / SymPy 执行顺畅，但大多陷入小反例枚举；仅 5 题改 Spec.lean、3 题 submit_proof 均含 sorryAx。",
+        env: "环境影响：23/32 干净经 Comparator 验真；早期 9/32 用完预算后遇 Podman 锁（当时均 0 编辑 Spec.lean）。剩余 36/68 补跑中。" }
     ],
     sec_tbl_title: "全部 7 项前沿基准完整对照表",
     sec_tbl_desc: "未开源基准严格标为不可用，不私自替换低版本或编造替代分。",
@@ -959,10 +959,10 @@ const I18N = {
     th: ["Benchmark / 版本", "DeepSeek-V4.1-Flash-1214", "顶尖前沿模型", "Gap", "规模", "协议与核验说明"],
     rows: [
       { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 个封闭机制", ds: "不可公开复现", dsSub: "前代 DS-V4.1-Flash 榜单 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "闭源", badge: "na", note: "HF 仓库仅为 2 行占位，私有交互机制与探针未公开。" },
-      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 关 · 0/25 通关 · 敏感性 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.6 pp", scope: "公开全量 25/25", badge: "full", note: "零先验视觉网格 Agent，150 步/局；前代 DS-V4.1-Flash Standard 为 0.85%。" },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "3.20% RHAE", dsSub: "全量干净 24/183 关 · 0/25 通关（Pass 1 2.61%）", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.0 pp", scope: "公开全量 25/25", badge: "full", note: "零先验视觉网格 Agent，150 步/局，全量 0 API 错（18/25 L1+，vc33 L3 18.18%）；前代 Standard 0.85%。" },
       { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 题", ds: "32.60% ± 2.91%", dsSub: "推理 45.4%（纯文 51.3%）· 知识 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "全量 1,000/1,000", badge: "full", note: "官方原版提示词与多模态，131k 上限；Qwen4-35B 32.6% / Gemma-4 32.5%（一致率 98.9%）。" },
       { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 题物理", ds: "不可公开打分", dsSub: "前代 DS-V4.1-Flash-1017 榜单 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3%（GPT-6.3 84.0%）", gap: "—", scope: "私有 API", badge: "na", note: "题面公开，但真值与代码评测套件在 Artificial Analysis 私有接口后。" },
-      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 开放题", ds: "0.0% (0/20)", dsSub: "0 证明 · 0 编辑 Spec.lean", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 20/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30min/题无文献（官方 $300/72h 含文献）。" },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 开放题", ds: "0.0% (0/32)", dsSub: "0 证明 · 5 改 Spec.lean · 36/68 补跑中", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 32/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30min/题无文献（官方 $300/72h 含文献），剩余 36 题补跑中。" },
       { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "不可公开复现", dsSub: "私有仓库与 rubric", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "闭源", badge: "na", note: "真实代码库、任务与维护者合并 rubric 未开源。" },
       { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · 90 题全量", ds: "54.44% ± 5.25%", dsSub: "可解 63.0% (46/73) · 未解 17.7% (3/17)", fr: "Opus 5.5 (可解) / Mythos (未解)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "全量 90/90", badge: "full", note: "官方 Inspect 套件 + 90 独立 Docker 容器，Qwen4-35B 评委，0 作弊，可解提交 100% 精准。" }
     ],
@@ -975,7 +975,7 @@ const I18N = {
     pageTitle: "DeepSeek-V4.1-Flash-1214 前沿基準獨立評測簡報",
     nav_sub: "前沿基準獨立評測",
     tag_eval: "獨立實測報告",
-    tag_scale: "1,135 題實例 · 3.15億+ Tokens",
+    tag_scale: "1,147 題實例 · 4.15億+ Tokens",
     tag_judge: "雙獨立評審 · 官方未改程式碼",
     hero_title: "DeepSeek-V4.1-Flash-1214 能力輪廓：強於 Agent 執行與純文推理，弱於前沿通才推理",
     hero_sub: "針對官方未公布的 7 項高難度前沿基準（4 項公開實測、3 項查核封閉），精準檢視該模型在科研資料管線、專家知識、多模態世界模型與開放數學證明上的真實實力。",
@@ -986,7 +986,7 @@ const I18N = {
       { cls: "good", text: "✓ 純文字高難推理躍升（HLE 純文推理 51.3%）" },
       { cls: "warn", text: "△ 人類未解科研題可破 3/17（17.7%）" },
       { cls: "bad",  text: "✕ 參數知識僅 19.8% 且嚴重過度自信" },
-      { cls: "bad",  text: "✕ 含圖掉 19pp · ARC-AGI-3 僅 2.61% · Erdős 0/20" }
+      { cls: "bad",  text: "✕ 含圖掉 19pp · ARC-AGI-3 僅 3.20% · Erdős 0/32" }
     ],
     kpis: [
       {
@@ -1002,15 +1002,15 @@ const I18N = {
         gap: "落後 Claude Fable 5.2 約 42–48 pp"
       },
       {
-        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
-        dsPct: 2.6, frPct: 81.2,
-        meta: "過 <b>19/183</b> 關，<b>16–19/25</b> 款過 L1+，<b>0/25</b> 全破（較前代 0.85% 增 ~3×）",
-        gap: "落後 Standard 榜首 Fable 5.2 約 78.6 pp"
+        name: "ARC-AGI-3", scope: "Public 25/25 乾淨", val: "3.20%", sub: "RHAE",
+        dsPct: 3.2, frPct: 81.2,
+        meta: "全量 0 逾時：過 <b>24/183</b> 關，<b>18/25</b> 款過 L1+，<b>5/25</b> 過 L2+（vc33 L3 <b>18.2%</b>），<b>0/25</b> 全破",
+        gap: "落後 Standard 榜首 Fable 5.2 約 78.0 pp"
       },
       {
-        name: "FrontierMath Erdős", scope: "20/68 子集", val: "0.0%", sub: "0/20",
+        name: "FrontierMath Erdős", scope: "32/68（補跑中）", val: "0.0%", sub: "0/32",
         dsPct: 0.0, frPct: 10.3,
-        meta: "<b>338</b> 次沙盒工具呼叫順暢（C/SAT/SymPy/Lean），但 <b>0</b> 次編輯 Spec.lean",
+        meta: "<b>800</b> 次沙盒工具呼叫順暢（C/SAT/SymPy/Lean）；5 題改 Spec.lean、3 題提交皆遭 Comparator 駁回",
         gap: "GPT-6.2 Astra 為 10.3%（7/68，$300/72h）"
       }
     ],
@@ -1023,8 +1023,8 @@ const I18N = {
       { label: "HLE-Diamond · 全量 1,000", sub: "500 推理 + 500 知識（含 272 含圖題）", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
       { label: "HLE-Diamond · 專家知識", sub: "Knowledge 分區（n=500，校準誤差 55.2%）", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
       { label: "BioMysteryBench · 人類未解", sub: "人類專家未解難題（n=17，破解 3 題）", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
-      { label: "ARC-AGI-3 · 互動世界模型", sub: "25 款公開遊戲 Standard 協議（RHAE）", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
-      { label: "FrontierMath Erdős · 開放證明", sub: "20/68 子集（30分鐘無文獻 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+      { label: "ARC-AGI-3 · 互動世界模型", sub: "25 款公開遊戲全量乾淨（0 API 錯，RHAE）", ds: 3.2, fr: 81.2, frName: "Fable 5.2", gap: "-78.0 pp" },
+      { label: "FrontierMath Erdős · 開放證明", sub: "32/68 子集補跑中（30分鐘無文獻 vs $300/72h）", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
     ],
     sec_diag_title: "核心診斷：為何強在這裡、弱在那裡？",
     sec_diag_desc: "左圖直觀呈現 HLE-Diamond 的「2.29× 知識斷崖」與「-19.3 pp 視覺落差」；右欄統整優勢邊界與底層瓶頸。",
@@ -1051,8 +1051,8 @@ const I18N = {
       badTitle: "弱項在哪裡（與封閉前沿的結構性落差）",
       badItems: [
         "<b>長尾參數知識不足 + 過度自信</b>：Knowledge 僅 <b>19.8%</b>，RMS 校準誤差 <b>47.9%</b>，錯題裡有 <b>39.2%</b> 宣稱信心 ≥90%。",
-        "<b>視覺空間與互動世界模型薄弱</b>：HLE 含圖推理驟降 <b>-19.3 pp</b>；ARC-AGI-3 僅 <b>2.61%</b>，複雜畫面動輒撞上 32k token 思考空轉。",
-        "<b>缺乏原創數學證明抽象</b>：Erdős 20 題把 90% 預算花在寫 C/Python/SAT 搜小反例，從未啟動一次 Lean 形式化證明。"
+        "<b>視覺空間與互動世界模型薄弱</b>：HLE 含圖推理驟降 <b>-19.3 pp</b>；ARC-AGI-3 全量乾淨複測僅 <b>3.20%</b>，複雜畫面動輒撞上 32k token 思考空轉（556 次）。",
+        "<b>缺乏原創數學證明抽象</b>：Erdős 32 題累計 800 次工具呼叫多用於寫 C/Python/SAT 搜小反例，僅 5 題嘗試修改 Spec.lean、3 題提交皆因 sorryAx 未通過。"
       ],
       noteTitle: "一句話選型建議",
       noteItems: [
@@ -1069,11 +1069,11 @@ const I18N = {
         body: "<b>38/41</b> 因過度驗證觸及 150 輪上限未提交（含 12 題已逼近正解）；僅 <b>3</b> 題誤提交且全在人類未解集。",
         env: "環境影響：2.43 億 tokens 僅 1 次 HTTP 重試，0 當機，0 作弊。" },
       { head: "ARC-AGI-3 (0/25 全破)", stat: "32k 思考空轉", ok: false,
-        body: "Pass 1 發生 <b>86</b> 次 32k 截斷（Pass 2 單款達 11–49 次），跨關卡視覺規則歸納失敗。",
-        env: "環境影響：Pass 1 有 15 款受 300s 逾時中止；Pass 2（1800s）4 款乾淨複測僅變動均值 +0.13 pp。" },
-      { head: "FrontierMath Erdős (0/20)", stat: "0 次證明嘗試", ok: false,
-        body: "321 次 bash / C / SAT / SymPy 執行俐落，但全停留在小反例枚舉，<b>0</b> 次修改 Spec.lean。",
-        env: "環境影響：9/20 預算用盡後遇 Podman 回收鎖定（當時已 0 證明）；其餘 11/20 乾淨經 Comparator 驗真。" }
+        body: "全量 25/25 乾淨複測共發生 <b>556</b> 次 32k 截斷（單款高達 11–64 次），18/25 過 L1+ 但跨關卡世界模型仍崩潰。",
+        env: "環境影響：Pass 1 的 15 款 300s 逾時已 100% 以 1800s 複測補齊（0 API 錯），均值僅由 2.61% 升至 3.20%（+0.59 pp）。" },
+      { head: "FrontierMath Erdős (0/32)", stat: "皆未過驗證", ok: false,
+        body: "702 次 bash / C / SAT / SymPy 執行俐落，但多停留於小反例枚舉；僅 5 題修改 Spec.lean、3 題 submit_proof 皆含 sorryAx。",
+        env: "環境影響：23/32 乾淨經 Comparator 驗真；早期 9/32 用盡預算後遇 Podman 鎖定（當時均 0 修改 Spec.lean）。剩餘 36/68 補跑中。" }
     ],
     sec_tbl_title: "全部 7 項前沿基準完整對照表",
     sec_tbl_desc: "未開源基準皆嚴格標註為無法取得，不擅自替換舊版本或杜撰替代分數。",
@@ -1083,10 +1083,10 @@ const I18N = {
     th: ["Benchmark / 版本", "DeepSeek-V4.1-Flash-1214", "頂尖前沿模型", "Gap", "規模", "協議與查核說明"],
     rows: [
       { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 項封閉機制", ds: "無法公開重現", dsSub: "前代 DS-V4.1-Flash 榜單 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "私有封閉", badge: "na", note: "HF 儲存庫僅為 2 行佔位，私有互動機制與探針未公開。" },
-      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 關 · 0/25 全破 · 敏感度 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.6 pp", scope: "公開全量 25/25", badge: "full", note: "零先驗視覺網格 Agent，150 步／款；前代 DS-V4.1-Flash Standard 為 0.85%。" },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "3.20% RHAE", dsSub: "全量乾淨 24/183 關 · 0/25 全破（Pass 1 2.61%）", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2%（GPT-6.2 70.3%）", gap: "-78.0 pp", scope: "公開全量 25/25", badge: "full", note: "零先驗視覺網格 Agent，150 步／款，全量 0 API 錯（18/25 L1+，vc33 L3 18.18%）；前代 Standard 0.85%。" },
       { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 題", ds: "32.60% ± 2.91%", dsSub: "推理 45.4%（純文 51.3%）· 知識 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "全量 1,000/1,000", badge: "full", note: "官方原版提示詞與多模態，131k 上限；Qwen4-35B 32.6% / Gemma-4 32.5%（一致率 98.9%）。" },
       { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 題物理", ds: "無法公開給分", dsSub: "前代 DS-V4.1-Flash-1017 榜單 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3%（GPT-6.3 84.0%）", gap: "—", scope: "私有 API", badge: "na", note: "題目公開，但標準答案與程式碼測試套件置於 Artificial Analysis 私有伺服器。" },
-      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 開放題", ds: "0.0% (0/20)", dsSub: "0 證明 · 0 編輯 Spec.lean", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 20/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30分鐘／題無文獻（官方 $300/72h 含文獻）。" },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 開放題", ds: "0.0% (0/32)", dsSub: "0 證明 · 5 改 Spec.lean · 36/68 補跑中", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "子集 32/68", badge: "sub", note: "官方未改套件 + Lean FRO Comparator；本次 30分鐘／題無文獻（官方 $300/72h 含文獻），剩餘 36 題補跑中。" },
       { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "無法公開重現", dsSub: "私有儲存庫與 rubric", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "私有封閉", badge: "na", note: "真實程式碼庫、任務規格與維護者合併標準未開源。" },
       { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · 90 題全量", ds: "54.44% ± 5.25%", dsSub: "可解 63.0% (46/73) · 未解 17.7% (3/17)", fr: "Opus 5.5 (可解) / Mythos (未解)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "全量 90/90", badge: "full", note: "官方 Inspect 框架 + 90 獨立 Docker 容器，Qwen4-35B 評審，0 作弊，可解提交 100% 精準。" }
     ],
@@ -1099,7 +1099,7 @@ const I18N = {
     pageTitle: "DeepSeek-V4.1-Flash-1214 — Independent Frontier Evaluation Brief",
     nav_sub: "Independent Frontier Evaluation",
     tag_eval: "Independent Measurement",
-    tag_scale: "1,135 Task Instances · 315M+ Tokens",
+    tag_scale: "1,147 Task Instances · 415M+ Tokens",
     tag_judge: "Dual Judges · Unmodified Harnesses",
     hero_title: "DeepSeek-V4.1-Flash-1214 Capability Brief: Strong Agent Executor, Not Yet Frontier Reasoner",
     hero_sub: "An independent evaluation across 7 hard frontier benchmarks omitted from its release report (4 publicly evaluated end-to-end, 3 verified private) testing scientific execution, expert knowledge, visual world modeling, and mathematical research.",
@@ -1110,7 +1110,7 @@ const I18N = {
       { cls: "good", text: "✓ Sharp Text-Only Reasoning Leap (51.3% HLE Text Reasoning)" },
       { cls: "warn", text: "△ Solves 3/17 (17.7%) Human-Unsolved Bio Mysteries" },
       { cls: "bad",  text: "✕ Sparse Knowledge (19.8%) & High Overconfidence" },
-      { cls: "bad",  text: "✕ -19pp Vision Drop · 2.61% ARC-AGI-3 · 0/20 Erdős" }
+      { cls: "bad",  text: "✕ -19pp Vision Drop · 3.20% ARC-AGI-3 · 0/32 Erdős" }
     ],
     kpis: [
       {
@@ -1126,15 +1126,15 @@ const I18N = {
         gap: "-42 to -48 pp vs Claude Fable 5.2"
       },
       {
-        name: "ARC-AGI-3", scope: "Public 25/25", val: "2.61%", sub: "RHAE",
-        dsPct: 2.6, frPct: 81.2,
-        meta: "<b>19/183</b> levels cleared, <b>16–19/25</b> reach L1+, <b>0/25</b> won (~3× over prior 0.85%)",
-        gap: "-78.6 pp vs Fable 5.2 (Standard)"
+        name: "ARC-AGI-3", scope: "Public 25/25 Clean", val: "3.20%", sub: "RHAE",
+        dsPct: 3.2, frPct: 81.2,
+        meta: "0 API errors: <b>24/183</b> levels, <b>18/25</b> L1+, <b>5/25</b> L2+ (vc33 L3 <b>18.2%</b>), <b>0/25</b> won",
+        gap: "-78.0 pp vs Fable 5.2 (Standard)"
       },
       {
-        name: "FrontierMath Erdős", scope: "20/68 Slice", val: "0.0%", sub: "0/20",
+        name: "FrontierMath Erdős", scope: "32/68 (Backfilling)", val: "0.0%", sub: "0/32",
         dsPct: 0.0, frPct: 10.3,
-        meta: "<b>338</b> smooth sandbox tool calls (C/SAT/SymPy/Lean), yet <b>0</b> edits to Spec.lean",
+        meta: "<b>800</b> smooth sandbox tool calls (C/SAT/SymPy/Lean); 5 Spec.lean edits & 3 submits all failed Comparator",
         gap: "GPT-6.2 Astra: 10.3% (7/68 at $300/72h)"
       }
     ],
@@ -1147,8 +1147,8 @@ const I18N = {
       { label: "HLE-Diamond · Full 1,000", sub: "500 reasoning + 500 knowledge (272 w/ images)", ds: 32.6, fr: 77.2, frName: "Fable 5.2", gap: "-44.6 pp" },
       { label: "HLE-Diamond · Knowledge", sub: "Knowledge split (n=500; 55.2% RMS calib err)", ds: 19.8, fr: 70.0, frName: "Fable 5.2*", gap: "~-50.2 pp" },
       { label: "BioMysteryBench · Unsolved", sub: "Human-unsolved mysteries (n=17; 3 cracked)", ds: 17.7, fr: 30.0, frName: "Mythos Prev.", gap: "-12.3 pp" },
-      { label: "ARC-AGI-3 · World Modeling", sub: "25 public games, Standard protocol (RHAE)", ds: 2.6, fr: 81.2, frName: "Fable 5.2", gap: "-78.6 pp" },
-      { label: "FrontierMath Erdős · Proofs", sub: "20/68 slice (30m closed-book vs $300/72h)", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
+      { label: "ARC-AGI-3 · World Modeling", sub: "25 public games, clean 0-error RHAE", ds: 3.2, fr: 81.2, frName: "Fable 5.2", gap: "-78.0 pp" },
+      { label: "FrontierMath Erdős · Proofs", sub: "32/68 slice backfilling (30m closed-book vs $300/72h)", ds: 0.0, fr: 10.3, frName: "GPT-6.2", gap: "-10.3 pp" }
     ],
     sec_diag_title: "Core Diagnostics: Why It Excels Here and Breaks There",
     sec_diag_desc: "Left: HLE-Diamond's 2.29× knowledge cliff and -19.3 pp vision penalty. Right: Deployment strengths vs. structural bottlenecks.",
@@ -1175,8 +1175,8 @@ const I18N = {
       badTitle: "Where It Falls Behind (25–75 pp Frontier Gap)",
       badItems: [
         "<b>Sparse Knowledge & Miscalibration</b>: Only <b>19.8%</b> on HLE Knowledge; <b>47.9%</b> RMS calibration error; <b>39.2%</b> of wrong answers state ≥90% confidence.",
-        "<b>Weak Visual & Interactive World Modeling</b>: <b>-19.3 pp</b> drop on image reasoning; <b>2.61%</b> on ARC-AGI-3 with frequent 32k-token thinking spirals.",
-        "<b>No Original Proof Invention</b>: Spent ~90% of Erdős budget writing C/Python/SAT search scripts; <b>0</b> Lean proof attempts."
+        "<b>Weak Visual & Interactive World Modeling</b>: <b>-19.3 pp</b> drop on image reasoning; <b>3.20%</b> on clean 25/25 ARC-AGI-3 with 556 32k-token thinking spirals.",
+        "<b>No Original Proof Invention</b>: 800 sandbox calls across 32 Erdős problems largely spent on finite C/Python/SAT searches; 5 Spec.lean edits & 3 submits all failed with sorryAx."
       ],
       noteTitle: "Bottom-Line Guidance",
       noteItems: [
@@ -1193,11 +1193,11 @@ const I18N = {
         body: "<b>38/41</b> over-verified until hitting 150-msg cap without submitting (12 near-correct); only <b>3</b> wrong submits (all human-unsolved).",
         env: "Env impact: 1 HTTP retry across 243M tokens, 0 container crashes, 0 cheating flags." },
       { head: "ARC-AGI-3 (0/25 won)", stat: "32k Token Spirals", ok: false,
-        body: "<b>86</b> 32k truncations in Pass 1 (11–49/game in clean Pass 2); fails to generalize mechanics past Level 1.",
-        env: "Env impact: Pass 1 had 15 games hit 300s timeout; 4 clean Pass 2 retries (1800s) shifted mean only +0.13 pp." },
-      { head: "FrontierMath Erdős (0/20)", stat: "0 Proof Edits", ok: false,
-        body: "321 bash / C / SAT / SymPy calls ran cleanly, but fixated on finite counterexamples with <b>0</b> Spec.lean edits.",
-        env: "Env impact: 9/20 hit post-timeout Podman lock after budget expired with 0 edits; 11/20 cleanly Comparator-verified." }
+        body: "<b>556</b> 32k truncations across clean 25/25 runs (11–64/game in retries); clears L1+ on 18/25 but stalls on multi-level mechanics.",
+        env: "Env impact: All 15 Pass-1 300s-timeout games cleanly re-run at 1800s (0 API errors), shifting mean only +0.59 pp (2.61% → 3.20%)." },
+      { head: "FrontierMath Erdős (0/32)", stat: "0 Verified Proofs", ok: false,
+        body: "702 bash / C / SAT / SymPy calls ran cleanly; 5/32 edited Spec.lean & 3/32 called submit_proof, all rejected for sorryAx.",
+        env: "Env impact: 23/32 cleanly Comparator-verified; 9/32 early runs hit post-timeout Podman lock with 0 edits. 36/68 backfilling." }
     ],
     sec_tbl_title: "Complete 7-Benchmark Comparison Table",
     sec_tbl_desc: "Private benchmarks are explicitly marked unavailable — zero version substitutions or fabricated approximations.",
@@ -1207,10 +1207,10 @@ const I18N = {
     th: ["Benchmark / Version", "DeepSeek-V4.1-Flash-1214", "Best Frontier Model", "Gap", "Scope", "Protocol & Verification Notes"],
     rows: [
       { status: "na", name: "1. MysteryMechanism", ver: "Vals AI · 222 sealed mechanisms", ds: "Unavailable", dsSub: "Prior DS-V4.1-Flash published: 21.17%", fr: "GPT-6.3 Astra (Max)", frScore: "60.81% ± 3.28%", gap: "—", scope: "Private", badge: "na", note: "HF repo is a 2-line stub; sealed mechanisms & probes withheld." },
-      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "2.61% RHAE", dsSub: "19/183 lvls · 0/25 won · sens. 2.74%", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2% (GPT-6.2 70.3%)", gap: "-78.6 pp", scope: "Full Public 25/25", badge: "full", note: "Zero-prior visual-grid agent, 150 actions/game; prior DS-V4.1-Flash Standard: 0.85%." },
+      { status: "eval", name: "2. ARC-AGI-3", ver: "Public 25 Games · arc-agi 0.9.10", ds: "3.20% RHAE", dsSub: "Clean 25/25 · 24/183 lvls · 0/25 won (Pass 1 2.61%)", fr: "Claude Fable 5.2 (Standard)", frScore: "81.2% (GPT-6.2 70.3%)", gap: "-78.0 pp", scope: "Full Public 25/25", badge: "full", note: "Zero-prior visual-grid agent, 150 actions/game, 0 API errors (18/25 L1+, vc33 L3 18.18%); prior Standard: 0.85%." },
       { status: "eval", name: "3. HLE-Diamond", ver: "cais/hle-diamond · 1,000 Qs", ds: "32.60% ± 2.91%", dsSub: "Reas. 45.4% (Text 51.3%) · Know. 19.8%", fr: "Claude Fable 5.2 (Max)", frScore: "~74.2%–80.2%", gap: "-41.6~-47.6 pp", scope: "Full 1,000/1,000", badge: "full", note: "Verbatim official prompt & images, 131k cap; Qwen4-35B 32.6% vs Gemma-4 32.5% (98.9% agree)." },
       { status: "na", name: "4. CritPt v2", ver: "CritPt-Benchmark v2 · 70 physics tasks", ds: "Unavailable", dsSub: "Prior DS-V4.1-Flash-1017 published: 50.0%", fr: "Claude Fable 5.2 (Max)", frScore: "86.3% (GPT-6.3 84.0%)", gap: "—", scope: "Private API", badge: "na", note: "Prompts open, but ground-truth answers & test suites gated behind Artificial Analysis API." },
-      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 open problems", ds: "0.0% (0/20)", dsSub: "0 proofs · 0 Spec.lean edits", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "Subset 20/68", badge: "sub", note: "Unmodified official harness + Lean FRO Comparator; 30m closed-book vs Epoch $300/72h + lit." },
+      { status: "eval", name: "5. FrontierMath Erdős", ver: "LeanOpenProblems · 68 open problems", ds: "0.0% (0/32)", dsSub: "0 proofs · 5 Spec.lean edits · 36/68 running", fr: "GPT-6.2 Astra", frScore: "10.3% (7/68)", gap: "-10.3 pp", scope: "Subset 32/68", badge: "sub", note: "Unmodified official harness + Lean FRO Comparator; 30m closed-book vs Epoch $300/72h + lit; 36/68 backfilling." },
       { status: "na", name: "6. FrontierCode 1.1 / 2.0", ver: "Cognition v1.1 (100) / v2.0 (132)", ds: "Unavailable", dsSub: "Proprietary repos & rubrics", fr: "v1.1 Opus 5.5 / v2.0 Fable 5.2", frScore: "54.6% / 50.2%", gap: "—", scope: "Private", badge: "na", note: "Private repositories, specs, and maintainer mergeability rubrics withheld." },
       { status: "eval", name: "7. BioMysteryBench v11", ver: "Anthropic task 2-B · Full 90 tasks", ds: "54.44% ± 5.25%", dsSub: "Solvable 63.0% (46/73) · Unsolved 17.7% (3/17)", fr: "Opus 5.5 (solv.) / Mythos (unsolv.)", frScore: "~89.3–90.1% / ~30%", gap: "-26.7 / -12.4 pp", scope: "Full 90/90", badge: "full", note: "Official Inspect harness + 90 local Docker containers, Qwen4-35B grader, 0 cheating, 100% solvable submit precision." }
     ],

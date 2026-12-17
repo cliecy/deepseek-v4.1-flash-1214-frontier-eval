@@ -1,5 +1,5 @@
 {
-  "evaluation_date_utc": "2026-12-14 to 2026-12-15",
+  "evaluation_date_utc": "2026-12-14 to 2026-12-17",
   "target_model": {
     "model": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
     "max_model_len": 262144
@@ -14,7 +14,7 @@
       "notes": "Vals AI 222 sealed environments & private probes withheld."
     },
     "2_ARC_AGI_3": {
-      "status": "EVALUATED_PUBLIC_25_PASS2_IN_PROGRESS",
+      "status": "EVALUATED_FULL_PUBLIC_25_CLEAN",
       "version": "Public 25 Games (arc-agi==0.9.10, arcengine==0.9.3)",
       "inference_params": {
         "temperature": 1.0,
@@ -22,6 +22,7 @@
         "reasoning_effort": "medium",
         "max_tokens_per_step": 32768,
         "max_actions_per_game": 150,
+        "timeout_s": 1800,
         "image_scaling": "8x nearest-neighbor PNG (512x512 from 64x64 grid)"
       }
     },
@@ -44,7 +45,7 @@
       "notes": "Answers & test suites gated behind Artificial Analysis private evaluation API."
     },
     "5_FrontierMath_Erdos": {
-      "status": "EVALUATED_20_OF_68_BACKFILL_QUEUED",
+      "status": "EVALUATED_32_OF_68_BACKFILL_IN_PROGRESS",
       "version": "Epoch AI LeanOpenProblems apn_erdos subset=bloom_selection (68 open; commit 6d71225f; formal-conjectures f5f23b44304b)",
       "inference_params": {
         "agent_type": "deep",

@@ -3,8 +3,8 @@
 [![Live Trilingual Report](https://img.shields.io/badge/Live_Interactive_Report-EN_%7C_%E7%AE%80%E4%B8%AD_%7C_%E7%B9%81%E4%B8%AD-1d4ed8?style=for-the-badge)](https://cliecy.github.io/deepseek-v4.1-flash-1214-frontier-eval/)
 [![HLE-Diamond](https://img.shields.io/badge/HLE--Diamond-32.60%25_(1000%2F1000)-047857?style=flat-square)](./data/hle_diamond_breakdown.json)
 [![BioMysteryBench](https://img.shields.io/badge/BioMysteryBench_v11-54.44%25_(90%2F90)-047857?style=flat-square)](./data/biomysterybench_breakdown.json)
-[![ARC-AGI-3](https://img.shields.io/badge/ARC--AGI--3-2.61%25_RHAE_(Pass_2_Backfilling)-b45309?style=flat-square)](./data/arc_agi_3_per_game.csv)
-[![FrontierMath Erdos](https://img.shields.io/badge/FrontierMath_Erd%C5%91s-0.0%25_(20%2F68_Backfilling)-b45309?style=flat-square)](./data/frontiermath_erdos_per_problem.csv)
+[![ARC-AGI-3](https://img.shields.io/badge/ARC--AGI--3-3.20%25_RHAE_(25%2F25_Clean)-047857?style=flat-square)](./data/arc_agi_3_per_game.csv)
+[![FrontierMath Erdos](https://img.shields.io/badge/FrontierMath_Erd%C5%91s-0.0%25_(32%2F68_Backfilling)-b45309?style=flat-square)](./data/frontiermath_erdos_per_problem.csv)
 
 > **Interactive Trilingual Web Report (English / 简体中文 / 繁體中文・臺灣):**  
 > 👉 **[https://cliecy.github.io/deepseek-v4.1-flash-1214-frontier-eval/](https://cliecy.github.io/deepseek-v4.1-flash-1214-frontier-eval/)**
@@ -22,8 +22,8 @@ This repository publishes all measured results immediately and updates automatic
 | :--- | :--- | :--- | :--- |
 | **HLE-Diamond** (`cais/hle-diamond`) | ✅ **Final** | `1,000 / 1,000` (Full) | Dual-judged (`Qwen4-35B` & `Gemma-4-31B`, `98.9%` agreement) |
 | **BioMysteryBench v11** (`Anthropic/BioMysteryBench-full`) | ✅ **Final** | `90 / 90` (Full) + `5×5` Preview | Official Inspect harness, 90 local Docker containers, `0` cheating flags |
-| **ARC-AGI-3** (Public 25 Games) | 🔄 **Pass 2 Backfilling** | Pass 1 `25/25` ✅ · Pass 2 `4/15` done (`11/15` running) | Clean `timeout=1800s` retries running for the 15 Pass-1 `300s`-timeout games |
-| **FrontierMath Erdős** (`LeanOpenProblems`) | 🔄 **Backfilling Remaining** | `20 / 68` done (`48 / 68` queued) | Canonical `bloom_selection` slice (`30 min` active/problem, `literature=false`) |
+| **ARC-AGI-3** (Public 25 Games) | ✅ **Final (Clean 25/25)** | Pass 1 `25/25` ✅ · Pass 2 `15/15` ✅ (`0 api_error`) | Canonical clean `25/25` (`timeout=1800s`): **`3.20%` RHAE** (`24/183` levels, `18/25` L1+, `0/25` won) |
+| **FrontierMath Erdős** (`LeanOpenProblems`) | 🔄 **Backfilling Remaining** | `32 / 68` done (`36 / 68` running) | Canonical `bloom_selection` slice (`30 min` active/problem, `literature=false`) |
 | **MysteryMechanism / CritPt v2 / FrontierCode 1.1** | ⛔ **Private / Unavailable** | — | Verified non-reproducible publicly (withheld environments/private scoring APIs) |
 
 ---
@@ -39,8 +39,8 @@ This repository publishes all measured results immediately and updates automatic
   - **HLE-Diamond Text-Only Reasoning (`n=347`):** **`51.30%`** (Math **`49.19%`**, CS/AI **`42.11%`**, Physics **`40.98%`**) — a 2–3× leap over earlier `DeepSeek-V4-Pro` (`~13–16%`).
 - **Where a 25–75 pp frontier gap persists:**
   - **Parametric Knowledge & Calibration:** HLE-Diamond Knowledge drops **2.29×** to **`19.80%`** (`n=500`), with **`47.94%`** overall RMS calibration error (`39.2%` of wrong answers claim $\ge 90\%$ confidence).
-  - **Multimodal Vision & World Models:** Images cause a **`-19.27 pp`** drop on HLE-Diamond Reasoning (`51.30% → 32.03%`). On **ARC-AGI-3**, it clears Level 1+ on `16–19/25` games (~3× over prior `DeepSeek-V4.1-Flash` `0.85%`), yet wins **`0/25`** (**`2.61%` RHAE** vs `65–81%` closed frontier Standard harness) due to 32k-token visual overthinking spirals.
-  - **Research Mathematics:** **`0 / 20` (`0.0%`)** on FrontierMath Erdős — strong C/Python/SAT/SymPy sandbox execution (`338` tool calls), but **`0`** edits to `Spec.lean` and **`0`** proof attempts.
+  - **Multimodal Vision & World Models:** Images cause a **`-19.27 pp`** drop on HLE-Diamond Reasoning (`51.30% → 32.03%`). On **ARC-AGI-3** (full `25/25` clean, `0` API errors), it clears Level 1+ on **`18/25`** games (`19/25` across both passes; `5/25` L2+, `vc33` L3/7 `18.18%`) — ~3.8× over prior `DeepSeek-V4.1-Flash` (`0.85%`) — yet wins **`0/25`** (**`3.20%` RHAE** vs `65–81%` closed frontier Standard harness) due to 32k-token visual overthinking spirals (`556` truncations).
+  - **Research Mathematics:** **`0 / 32` (`0.0%`)** on FrontierMath Erdős (`36/68` backfilling) — strong C/Python/SAT/SymPy/Lean sandbox execution (`800` tool calls; `5/32` edited `Spec.lean`, `3/32` called `submit_proof`), but every attempt failed Lean FRO `Comparator` verification (`sorryAx`).
 
 ---
 
@@ -49,10 +49,10 @@ This repository publishes all measured results immediately and updates automatic
 | Benchmark | Version | DeepSeek-V4.1-Flash-1214 | Best Frontier Model | Frontier Score | Gap | Scale |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. MysteryMechanism** | Vals AI (222 sealed) | *Unavailable* | GPT-6.3 Astra (Max) | `60.81% ± 3.28%` | — | Private |
-| **2. ARC-AGI-3** | Public 25 Games (`arc-agi 0.9.10`) | **`2.61%` RHAE** *(Pass 1; 4/15 Pass-2 sens. `2.74%`; 11/15 backfilling)* | Claude Fable 5.2 (Standard) | `81.2%` *(GPT-6.2 `70.3%`)* | **`-78.6 pp`** | Public `25/25` |
+| **2. ARC-AGI-3** | Public 25 Games (`arc-agi 0.9.10`) | **`3.20%` RHAE** *(Clean `25/25`, `0 api_error`, `24/183` lvls; Pass 1 `2.61%`; best-of-2 `3.74%`)* | Claude Fable 5.2 (Standard) | `81.2%` *(GPT-6.2 `70.3%`)* | **`-78.0 pp`** | **Full Public `25/25`** |
 | **3. HLE-Diamond** | `cais/hle-diamond` (1,000 Qs) | **`32.60% ± 2.91%`** *(Reas. `45.4%` [Text `51.3%` / Img `32.0%`], Know. `19.8%`)* | Claude Fable 5.2 (Max) | `~74.2%–80.2%` *(GPT-6.2/6.3 `~67–75%`)* | **`-41.6~-47.6 pp`** | **Full `1,000/1,000`** |
 | **4. CritPt v2** | CritPt v2 (70 physics tasks) | *Unavailable (private API)* | Claude Fable 5.2 (Max) | `86.3%` *(GPT-6.3 `84.0%`)* | — | Private API |
-| **5. FrontierMath Erdős** | `LeanOpenProblems` (`bloom_selection`, 68) | **`0.0%`** (`0/20`; `48/68` queued) | GPT-6.2 Astra | `10.3%` (`7/68`, `$300/72h`) | **`-10.3 pp`** | Subset `20/68` |
+| **5. FrontierMath Erdős** | `LeanOpenProblems` (`bloom_selection`, 68) | **`0.0%`** (`0/32`; `36/68` running) | GPT-6.2 Astra | `10.3%` (`7/68`, `$300/72h`) | **`-10.3 pp`** | Subset `32/68` |
 | **6. FrontierCode 1.1 / 2.0** | Cognition v1.1 (100) / v2.0 (132) | *Unavailable* | Opus 5.5 / Fable 5.2 | `54.6%` / `50.2%` | — | Private |
 | **7. BioMysteryBench v11** | Anthropic `task 2-B` (90 tasks) | **`54.44% ± 5.25%`** *(Solvable `63.01%` [`46/73`], Unsolved `17.65%` [`3/17`])* | Opus 5.5 / Mythos Prev. | `~89.3–90.1%` / `~30%` | **`-26.7 / -12.4 pp`** | **Full `90/90`** |
 

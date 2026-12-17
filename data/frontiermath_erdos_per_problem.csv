@@ -19,3 +19,15 @@ Erdos3.erdos_3,batch4_clean,1842.3,46,27,0,False,False,I,comparator_verified_sor
 Erdos5.erdos_5,batch4_clean,1859.4,39,23,1,False,False,I,comparator_verified_sorryAx
 Erdos7.erdos_7,batch4_clean,1854.5,41,20,1,False,False,I,comparator_verified_sorryAx
 Erdos86.erdos_86,batch4_clean,1853.8,30,15,1,False,False,I,comparator_verified_sorryAx
+Erdos1057.erdos_1057,batch5_clean,1859.5,347,41,19,True,True,I,comparator_verified_sorryAx
+Erdos107.erdos_107,batch5_clean,1881.3,229,68,21,True,False,I,comparator_verified_sorryAx
+Erdos1083.erdos_1083,batch5_clean,1878.7,54,26,4,False,False,I,comparator_verified_sorryAx
+Erdos1159.erdos_1159,batch5_clean,1863.2,66,24,8,False,True,I,comparator_verified_sorryAx
+Erdos120.erdos_120,batch5_clean,1868.1,42,25,1,False,False,I,comparator_verified_sorryAx
+Erdos1206.erdos_1206.parts.i,batch5_clean,1859.0,75,32,4,False,False,I,comparator_verified_sorryAx
+Erdos126.erdos_126,batch6_clean,1866.6,49,24,1,True,False,I,comparator_verified_sorryAx
+Erdos128.erdos_128,batch6_clean,1860.1,43,22,0,False,False,I,comparator_verified_sorryAx
+Erdos138.erdos_138,batch6_clean,1865.9,46,25,0,False,False,I,comparator_verified_sorryAx
+Erdos172.erdos_172,batch6_clean,1861.9,111,40,13,True,True,I,comparator_verified_sorryAx
+Erdos181.erdos_181,batch6_clean,1861.6,88,31,10,True,False,I,comparator_verified_sorryAx
+Erdos184.erdos_184,batch6_clean,1857.7,43,23,0,False,False,I,comparator_verified_sorryAx
